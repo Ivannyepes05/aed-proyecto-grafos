@@ -1,0 +1,21 @@
+# Binarios compilados (se generan con make)
+engine/engine
+engine/experimentos
+engine/*.exe
+*.o
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+
+# Resultados de pruebas rápidas: subid solo los de la ejecución FINAL con datos reales
+# (quitad esta línea cuando vayáis a subir resultados definitivos)
+resultados/bases.txt

@@ -1,0 +1,111 @@
+{
+  "nombre": "Murcia y alrededores (DEMO ficticia, sin Internet)",
+  "ficticio": true,
+  "descripcion": "Red viaria FICTICIA (cuadrícula generada por scripts/generar_demo.py) sobre coordenadas aproximadas de Murcia y alrededores. Las carreteras NO son reales. Usad scripts/descargar_osm.py para datos reales de OpenStreetMap. Las coordenadas de bases, hospitales y ambulancias son aproximadas y deben verificarse.",
+  "umbral_acceso_m": 450,
+  "centro": [
+    38.0,
+    -1.14
+  ],
+  "zoom": 11,
+  "zonas": [
+    {
+      "nombre": "Murcia",
+      "lat": 37.9922,
+      "lon": -1.1307
+    },
+    {
+      "nombre": "Espinardo",
+      "lat": 38.0222,
+      "lon": -1.1678
+    },
+    {
+      "nombre": "El Palmar",
+      "lat": 37.9486,
+      "lon": -1.2186
+    },
+    {
+      "nombre": "Alcantarilla",
+      "lat": 37.9695,
+      "lon": -1.2128
+    },
+    {
+      "nombre": "Molina de Segura",
+      "lat": 38.0536,
+      "lon": -1.2086
+    },
+    {
+      "nombre": "Santomera",
+      "lat": 38.059,
+      "lon": -1.0451
+    },
+    {
+      "nombre": "Beniel",
+      "lat": 38.042,
+      "lon": -1.022
+    },
+    {
+      "nombre": "Las Torres de Cotillas",
+      "lat": 38.0292,
+      "lon": -1.2458
+    }
+  ],
+  "bases": [
+    {
+      "id": "B1",
+      "nombre": "Base Murcia Centro",
+      "lat": 37.987,
+      "lon": -1.13
+    },
+    {
+      "id": "B2",
+      "nombre": "Base Espinardo",
+      "lat": 38.0215,
+      "lon": -1.165
+    },
+    {
+      "id": "B3",
+      "nombre": "Base El Palmar",
+      "lat": 37.949,
+      "lon": -1.216
+    },
+    {
+      "id": "B4",
+      "nombre": "Base Alcantarilla",
+      "lat": 37.969,
+      "lon": -1.212
+    },
+    {
+      "id": "B5",
+      "nombre": "Base Molina de Segura",
+      "lat": 38.053,
+      "lon": -1.209
+    },
+    {
+      "id": "B6",
+      "nombre": "Base Santomera",
+      "lat": 38.0585,
+      "lon": -1.046
+    }
+  ],
+  "hospitales": [
+    {
+      "id": "H1",
+      "nombre": "Hospital (zona El Palmar) — ubicación aproximada",
+      "lat": 37.942,
+      "lon": -1.203
+    },
+    {
+      "id": "H2",
+      "nombre": "Hospital (zona Murcia este) — ubicación aproximada",
+      "lat": 37.98,
+      "lon": -1.146
+    },
+    {
+      "id": "H3",
+      "nombre": "Hospital (zona Murcia norte) — ubicación aproximada",
+      "lat": 37.994,
+      "lon": -1.116
+    }
+  ]
+}

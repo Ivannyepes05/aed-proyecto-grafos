@@ -1,0 +1,8 @@
+streamlit>=1.50
+folium>=0.17
+streamlit-folium>=0.22
+numpy>=1.24
+# Solo para descargar datos reales de OpenStreetMap:
+# osmnx>=2.0
+# Solo para ejecutar las pruebas:
+# pytest
