@@ -6,7 +6,7 @@ Actividad de AED1, tema 4 (Grafos): el núcleo de grafos está en **C++** y la i
 
 > ⚠️ Los escenarios incluidos (`espana_demo`, de toda la España peninsular, y `murcia_demo`) son **redes viarias FICTICIAS**
 > (`espana_demo` se genera con `scripts/generar_espana.py`: autovías aproximadas entre ciudades y pueblos, 3 ambulancias en bases y
-> el resto fijas en la calle y 12 en ronda, que se mueven solas), pensadas para poder ejecutar sin Internet. Las carreteras no son reales.
+> el resto fijas en pueblos y ciudades), pensadas para poder ejecutar sin Internet. Las carreteras no son reales.
 > Los datos reales de OpenStreetMap se descargan con `scripts/descargar_osm.py` (necesita Internet). Las coordenadas de bases,
 > hospitales y ambulancias del escenario son **aproximadas**: verificadlas. Los tiempos son **estimaciones** (velocidades medias por tipo de vía).
 
