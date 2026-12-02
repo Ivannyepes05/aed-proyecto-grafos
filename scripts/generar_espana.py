@@ -301,39 +301,26 @@ def main():
     with open(os.path.join(raiz, "region.json"), "w", encoding="utf-8") as f:
         json.dump(region, f, ensure_ascii=False, indent=2)
 
-    # flota: 3 ambulancias en sus bases y 5 en la calle (fijas) + 14 en ronda por las carreteras (en movimiento)
-    en_base = [("A01", "B1", "Madrid"), ("A02", "B2", "Barcelona"), ("A03", "B3", "Sevilla")]
-    en_calle = [("A04", "B1", "Valdepeñas"), ("A05", "B6", "Calatayud"), ("A06", "B1", "Medina del Campo"),
-                ("A07", "B3", "Antequera"), ("A08", "B7", "Lorca")]
-    # circuitos locales cerrados (cada uno recorre carreteras distintas de ida y de vuelta)
-    rondas = [("A09", ["Madrid", "Alcalá de Henares", "Guadalajara"], 0.00),
-              ("A10", ["Madrid", "Toledo", "Ocaña", "Aranjuez"], 0.40),
-              ("A11", ["Sevilla", "Utrera", "Jerez"], 0.10),
-              ("A12", ["Barcelona", "Manresa", "Igualada"], 0.55),
-              ("A13", ["Valencia", "Xàtiva", "Almansa", "Gandía"], 0.25),
-              ("A14", ["Bilbao", "Durango", "Eibar", "Tolosa", "Vitoria"], 0.80),
-              ("A15", ["Granada", "Loja", "Antequera"], 0.45),
-              ("A16", ["Badajoz", "Mérida", "Zafra"], 0.15),
-              ("A17", ["Murcia", "Orihuela", "Elche"], 0.70),
-              ("A18", ["Oviedo", "Avilés", "Gijón"], 0.30),
-              ("A19", ["Valladolid", "Medina de Rioseco", "Benavente", "Zamora", "Tordesillas"], 0.60),
-              ("A20", ["Ciudad Real", "Almagro", "Manzanares", "Valdepeñas"], 0.90),
-              ("A21", ["Zaragoza", "Huesca", "Ejea de los Caballeros", "Tudela"], 0.20),
-              ("A22", ["Córdoba", "Puente Genil", "Antequera", "Lucena"], 0.65)]
+    # flota: ambulancias FIJAS repartidas por España (3 en bases y el resto en la calle, en pueblos y ciudades distintos)
+    en_base = [("B1", "Madrid"), ("B2", "Barcelona"), ("B3", "Sevilla")]
+    en_calle = ["Valdepeñas", "Calatayud", "Medina del Campo", "Antequera", "Lorca", "Ourense", "Santiago", "Oviedo",
+                "Santander", "Burgos", "León", "Salamanca", "Teruel", "Huesca", "Cáceres", "Cuenca", "Albacete", "Córdoba",
+                "Granada", "Almería", "Sagunto", "Elche", "Lleida", "Pamplona"]
+    estados = {"Burgos": "fuera_de_servicio", "Salamanca": "ocupada"}      # para ver los distintos estados
 
     def base_cercana(n):
         return min(bases, key=lambda b: hav(L[b[1]], L[n]))[0]
 
-    amb = [{"id": i, "base": b, "ubicacion": f"En la base de {n}", **p(n), "vel_kmh": 90} for i, b, n in en_base]
-    amb += [{"id": i, "base": b, "ubicacion": f"En la calle, en {n}", **p(n), "vel_kmh": 90} for i, b, n in en_calle]
-    for i, lugares, fase in rondas:
-        amb.append({"id": i, "base": base_cercana(lugares[0]), "ubicacion": f"En ronda: {' → '.join(lugares)} → {lugares[0]}",
-                    **p(lugares[0]), "vel_kmh": 45,
-                    "movimiento": {"puntos": [[round(L[n][0], 5), round(L[n][1], 5)] for n in lugares], "fase": fase,
-                                   "circular": True}})
-    flota = {"nombre": "Flota estándar (3 en bases, 5 en la calle, 14 en ronda)",
-             "descripcion": "3 ambulancias estacionadas en sus bases, 5 fijas en la calle (pueblos y ciudades distintos) y 12 "
-                            "en movimiento, circulando de ida y vuelta por las carreteras. Posiciones aproximadas.",
+    amb = []
+    for b, n in en_base:
+        amb.append({"id": f"A{len(amb) + 1:02d}", "base": b, "ubicacion": f"En la base de {n}", **p(n), "vel_kmh": 90})
+    for n in en_calle:
+        e = {"estado": estados[n]} if n in estados else {}
+        amb.append({"id": f"A{len(amb) + 1:02d}", "base": base_cercana(n), "ubicacion": f"En la calle, en {n}",
+                    **p(n), "vel_kmh": 90, **e})
+    flota = {"nombre": f"Flota estándar ({len(amb)} ambulancias fijas)",
+             "descripcion": "Ambulancias fijas repartidas por toda España: 3 estacionadas en sus bases y el resto en la calle, "
+                            "en pueblos y ciudades distintos. Una está fuera de servicio y otra ocupada. Posiciones aproximadas.",
              "ambulancias": amb}
     with open(os.path.join(raiz, "flotas", "estandar.json"), "w", encoding="utf-8") as f:
         json.dump(flota, f, ensure_ascii=False, indent=2)

@@ -1,6 +1,6 @@
 {
-  "nombre": "Flota estándar (3 en bases, 5 en la calle, 14 en ronda)",
-  "descripcion": "3 ambulancias estacionadas en sus bases, 5 fijas en la calle (pueblos y ciudades distintos) y 12 en movimiento, circulando de ida y vuelta por las carreteras. Posiciones aproximadas.",
+  "nombre": "Flota estándar (27 ambulancias fijas)",
+  "descripcion": "Ambulancias fijas repartidas por toda España: 3 estacionadas en sus bases y el resto en la calle, en pueblos y ciudades distintos. Una está fuera de servicio y otra ocupada. Posiciones aproximadas.",
   "ambulancias": [
     {
       "id": "A01",
@@ -68,403 +68,157 @@
     },
     {
       "id": "A09",
-      "base": "B1",
-      "ubicacion": "En ronda: Madrid → Alcalá de Henares → Guadalajara → Madrid",
-      "lat": 40.4168,
-      "lon": -3.7038,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            40.4168,
-            -3.7038
-          ],
-          [
-            40.482,
-            -3.364
-          ],
-          [
-            40.6329,
-            -3.1669
-          ]
-        ],
-        "fase": 0.0,
-        "circular": true
-      }
+      "base": "B8",
+      "ubicacion": "En la calle, en Ourense",
+      "lat": 42.3358,
+      "lon": -7.8639,
+      "vel_kmh": 90
     },
     {
       "id": "A10",
-      "base": "B1",
-      "ubicacion": "En ronda: Madrid → Toledo → Ocaña → Aranjuez → Madrid",
-      "lat": 40.4168,
-      "lon": -3.7038,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            40.4168,
-            -3.7038
-          ],
-          [
-            39.8628,
-            -4.0273
-          ],
-          [
-            39.9553,
-            -3.4994
-          ],
-          [
-            40.0333,
-            -3.6027
-          ]
-        ],
-        "fase": 0.4,
-        "circular": true
-      }
+      "base": "B8",
+      "ubicacion": "En la calle, en Santiago",
+      "lat": 42.8782,
+      "lon": -8.5448,
+      "vel_kmh": 90
     },
     {
       "id": "A11",
-      "base": "B3",
-      "ubicacion": "En ronda: Sevilla → Utrera → Jerez → Sevilla",
-      "lat": 37.3891,
-      "lon": -5.9845,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            37.3891,
-            -5.9845
-          ],
-          [
-            37.182,
-            -5.781
-          ],
-          [
-            36.685,
-            -6.1261
-          ]
-        ],
-        "fase": 0.1,
-        "circular": true
-      }
+      "base": "B8",
+      "ubicacion": "En la calle, en Oviedo",
+      "lat": 43.3614,
+      "lon": -5.8494,
+      "vel_kmh": 90
     },
     {
       "id": "A12",
-      "base": "B2",
-      "ubicacion": "En ronda: Barcelona → Manresa → Igualada → Barcelona",
-      "lat": 41.3874,
-      "lon": 2.1686,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            41.3874,
-            2.1686
-          ],
-          [
-            41.725,
-            1.826
-          ],
-          [
-            41.579,
-            1.617
-          ]
-        ],
-        "fase": 0.55,
-        "circular": true
-      }
+      "base": "B5",
+      "ubicacion": "En la calle, en Santander",
+      "lat": 43.4623,
+      "lon": -3.81,
+      "vel_kmh": 90
     },
     {
       "id": "A13",
-      "base": "B4",
-      "ubicacion": "En ronda: Valencia → Xàtiva → Almansa → Gandía → Valencia",
-      "lat": 39.4699,
-      "lon": -0.3763,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            39.4699,
-            -0.3763
-          ],
-          [
-            38.99,
-            -0.52
-          ],
-          [
-            38.8697,
-            -1.0975
-          ],
-          [
-            38.968,
-            -0.181
-          ]
-        ],
-        "fase": 0.25,
-        "circular": true
-      }
+      "base": "B5",
+      "ubicacion": "En la calle, en Burgos",
+      "lat": 42.3439,
+      "lon": -3.6969,
+      "vel_kmh": 90,
+      "estado": "fuera_de_servicio"
     },
     {
       "id": "A14",
       "base": "B5",
-      "ubicacion": "En ronda: Bilbao → Durango → Eibar → Tolosa → Vitoria → Bilbao",
-      "lat": 43.263,
-      "lon": -2.935,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            43.263,
-            -2.935
-          ],
-          [
-            43.171,
-            -2.634
-          ],
-          [
-            43.184,
-            -2.472
-          ],
-          [
-            43.1347,
-            -2.075
-          ],
-          [
-            42.8467,
-            -2.6716
-          ]
-        ],
-        "fase": 0.8,
-        "circular": true
-      }
+      "ubicacion": "En la calle, en León",
+      "lat": 42.5987,
+      "lon": -5.5671,
+      "vel_kmh": 90
     },
     {
       "id": "A15",
-      "base": "B3",
-      "ubicacion": "En ronda: Granada → Loja → Antequera → Granada",
-      "lat": 37.1773,
-      "lon": -3.5986,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            37.1773,
-            -3.5986
-          ],
-          [
-            37.17,
-            -4.15
-          ],
-          [
-            37.0194,
-            -4.5612
-          ]
-        ],
-        "fase": 0.45,
-        "circular": true
-      }
+      "base": "B1",
+      "ubicacion": "En la calle, en Salamanca",
+      "lat": 40.9701,
+      "lon": -5.6635,
+      "vel_kmh": 90,
+      "estado": "ocupada"
     },
     {
       "id": "A16",
-      "base": "B3",
-      "ubicacion": "En ronda: Badajoz → Mérida → Zafra → Badajoz",
-      "lat": 38.8794,
-      "lon": -6.9707,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            38.8794,
-            -6.9707
-          ],
-          [
-            38.9161,
-            -6.3437
-          ],
-          [
-            38.4171,
-            -6.4192
-          ]
-        ],
-        "fase": 0.15,
-        "circular": true
-      }
+      "base": "B4",
+      "ubicacion": "En la calle, en Teruel",
+      "lat": 40.3456,
+      "lon": -1.1065,
+      "vel_kmh": 90
     },
     {
       "id": "A17",
-      "base": "B7",
-      "ubicacion": "En ronda: Murcia → Orihuela → Elche → Murcia",
-      "lat": 37.9922,
-      "lon": -1.1307,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            37.9922,
-            -1.1307
-          ],
-          [
-            38.085,
-            -0.944
-          ],
-          [
-            38.2699,
-            -0.6981
-          ]
-        ],
-        "fase": 0.7,
-        "circular": true
-      }
+      "base": "B6",
+      "ubicacion": "En la calle, en Huesca",
+      "lat": 42.1401,
+      "lon": -0.4089,
+      "vel_kmh": 90
     },
     {
       "id": "A18",
-      "base": "B8",
-      "ubicacion": "En ronda: Oviedo → Avilés → Gijón → Oviedo",
-      "lat": 43.3614,
-      "lon": -5.8494,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            43.3614,
-            -5.8494
-          ],
-          [
-            43.556,
-            -5.922
-          ],
-          [
-            43.5322,
-            -5.6611
-          ]
-        ],
-        "fase": 0.3,
-        "circular": true
-      }
+      "base": "B3",
+      "ubicacion": "En la calle, en Cáceres",
+      "lat": 39.4753,
+      "lon": -6.3724,
+      "vel_kmh": 90
     },
     {
       "id": "A19",
       "base": "B1",
-      "ubicacion": "En ronda: Valladolid → Medina de Rioseco → Benavente → Zamora → Tordesillas → Valladolid",
-      "lat": 41.6523,
-      "lon": -4.7245,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            41.6523,
-            -4.7245
-          ],
-          [
-            41.883,
-            -5.043
-          ],
-          [
-            42.002,
-            -5.677
-          ],
-          [
-            41.5033,
-            -5.7446
-          ],
-          [
-            41.5018,
-            -5.0034
-          ]
-        ],
-        "fase": 0.6,
-        "circular": true
-      }
+      "ubicacion": "En la calle, en Cuenca",
+      "lat": 40.0704,
+      "lon": -2.1374,
+      "vel_kmh": 90
     },
     {
       "id": "A20",
-      "base": "B1",
-      "ubicacion": "En ronda: Ciudad Real → Almagro → Manzanares → Valdepeñas → Ciudad Real",
-      "lat": 38.9863,
-      "lon": -3.9291,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            38.9863,
-            -3.9291
-          ],
-          [
-            38.889,
-            -3.71
-          ],
-          [
-            38.999,
-            -3.369
-          ],
-          [
-            38.7612,
-            -3.3856
-          ]
-        ],
-        "fase": 0.9,
-        "circular": true
-      }
+      "base": "B7",
+      "ubicacion": "En la calle, en Albacete",
+      "lat": 38.9943,
+      "lon": -1.8585,
+      "vel_kmh": 90
     },
     {
       "id": "A21",
-      "base": "B6",
-      "ubicacion": "En ronda: Zaragoza → Huesca → Ejea de los Caballeros → Tudela → Zaragoza",
-      "lat": 41.6488,
-      "lon": -0.8891,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            41.6488,
-            -0.8891
-          ],
-          [
-            42.1401,
-            -0.4089
-          ],
-          [
-            42.127,
-            -1.138
-          ],
-          [
-            42.0617,
-            -1.6061
-          ]
-        ],
-        "fase": 0.2,
-        "circular": true
-      }
+      "base": "B3",
+      "ubicacion": "En la calle, en Córdoba",
+      "lat": 37.8882,
+      "lon": -4.7794,
+      "vel_kmh": 90
     },
     {
       "id": "A22",
       "base": "B3",
-      "ubicacion": "En ronda: Córdoba → Puente Genil → Antequera → Lucena → Córdoba",
-      "lat": 37.8882,
-      "lon": -4.7794,
-      "vel_kmh": 45,
-      "movimiento": {
-        "puntos": [
-          [
-            37.8882,
-            -4.7794
-          ],
-          [
-            37.388,
-            -4.769
-          ],
-          [
-            37.0194,
-            -4.5612
-          ],
-          [
-            37.4088,
-            -4.4852
-          ]
-        ],
-        "fase": 0.65,
-        "circular": true
-      }
+      "ubicacion": "En la calle, en Granada",
+      "lat": 37.1773,
+      "lon": -3.5986,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A23",
+      "base": "B7",
+      "ubicacion": "En la calle, en Almería",
+      "lat": 36.834,
+      "lon": -2.4637,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A24",
+      "base": "B4",
+      "ubicacion": "En la calle, en Sagunto",
+      "lat": 39.683,
+      "lon": -0.279,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A25",
+      "base": "B7",
+      "ubicacion": "En la calle, en Elche",
+      "lat": 38.2699,
+      "lon": -0.6981,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A26",
+      "base": "B6",
+      "ubicacion": "En la calle, en Lleida",
+      "lat": 41.6176,
+      "lon": 0.62,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A27",
+      "base": "B5",
+      "ubicacion": "En la calle, en Pamplona",
+      "lat": 42.8125,
+      "lon": -1.6458,
+      "vel_kmh": 90
     }
   ]
 }
