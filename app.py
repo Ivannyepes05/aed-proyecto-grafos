@@ -1,18 +1,18 @@
-"""Centro de coordinación 112 – asignación inteligente de ambulancias mediante grafos (Streamlit + folium).
+"""Despacho de ambulancias del 112 sobre un grafo de carreteras (Streamlit + folium).
 
 Ejecutar:  streamlit run app.py
-La interfaz solo presenta datos: toda la teoría de grafos está en core/ y engine/ (ver docs/dijkstra.md).
+Interfaz mínima: se pincha un punto del mapa (se dibuja el camino más corto de la ambulancia que llega antes),
+«Registrar incidencia» la envía y «Limpiar» vuelve al estado inicial. Toda la teoría de grafos está en core/ y engine/.
 """
 import copy
-import random
 from collections import defaultdict
 
 import folium
 import streamlit as st
 from streamlit_folium import st_folium
 
-from core.models import (DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO, PENDIENTE, ASIGNADA, ATENDIENDO, FINALIZADA)
-from core.sistema import Sistema, listar_escenarios, listar_flotas
+from core.models import DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO, PENDIENTE
+from core.sistema import Sistema, listar_escenarios
 
 st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
 
@@ -20,49 +20,36 @@ st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
 folium.Map.default_js = [("leaflet", "/app/static/leaflet/leaflet.js")]
 folium.Map.default_css = [("leaflet_css", "/app/static/leaflet/leaflet.css")]
 
+ESCENARIO = "espana_demo"            # carpeta de data/ que se muestra (si no existe, el primero disponible)
+CENTRO_DEFECTO = [40.0, -3.0]
 COLOR = {DISPONIBLE: "#2e7d32", EN_CAMINO: "#ef6c00", OCUPADA: "#1565c0", FUERA_SERVICIO: "#757575"}
-ETIQUETA = {DISPONIBLE: "Disponible", EN_CAMINO: "En camino", OCUPADA: "Ocupada",
-            FUERA_SERVICIO: "Fuera de servicio"}
-ETQ_EM = {PENDIENTE: "Pendiente (en cola)", ASIGNADA: "Ambulancia en camino", ATENDIENDO: "Atendiendo",
-          FINALIZADA: "Finalizada"}
-CENTRO_MURCIA = [37.99, -1.13]
-ESTILO_VIA = {0: ("#b71c1c", 4), 1: ("#e65100", 3.5), 2: ("#f9a825", 3), 3: ("#757575", 2),
-              4: ("#9e9e9e", 1.2), 5: ("#bdbdbd", 0.8)}
+NOMBRE_ESTADO = {DISPONIBLE: "disponible", EN_CAMINO: "en camino", OCUPADA: "ocupada", FUERA_SERVICIO: "fuera de servicio"}
+ESTILO_VIA = {0: ("#b71c1c", 4), 1: ("#e65100", 3.5), 2: ("#f9a825", 3), 3: ("#757575", 2)}
 
 
-# ------------------------------------------------------------------ sistema (un único motor por escenario)
-@st.cache_resource(show_spinner="Cargando red viaria y motor de grafos...")
-def cargar_sistema(carpeta, forzar_python):
-    return Sistema(carpeta, forzar_python)
-
-
-def refrescar():
-    st.rerun()
+@st.cache_resource(show_spinner="Cargando la red de carreteras...")
+def cargar_sistema(carpeta):
+    return Sistema(carpeta)
 
 
 def minutos(s):
-    return "—" if s is None else f"{s / 60:.1f}"
+    return "—" if s is None else f"{s / 60:.0f}"
 
 
-# ------------------------------------------------------------------ mapa
-def mapa_base(sis, usar_tiles, dibujar_red):
-    """Capa estática: bases, hospitales y (opcional) red viaria. Con mapa de Internet no hace falta dibujar las calles."""
+def mapa_base(sis):
+    """Parte fija del mapa: mapa de Internet, red de carreteras, bases y hospitales."""
     r, g = sis.region, sis.red.g
-    m = folium.Map(location=r.get("centro", CENTRO_MURCIA), zoom_start=r.get("zoom", 11), control_scale=True,
-                   tiles="OpenStreetMap" if usar_tiles else None)
-    if dibujar_red:
-        por_clase = defaultdict(list)
-        for a in range(g.m):
-            c = g.clase[a]
-            if c >= 4 or (g.rev[a] != -1 and g.rev[a] < a):
-                continue                                # solo vías principales; doble sentido una sola vez
-            u, v = g.au[a], g.av[a]
-            por_clase[c].append([[g.lon[u], g.lat[u]], [g.lon[v], g.lat[v]]])
-        for c, lineas in sorted(por_clase.items(), reverse=True):
-            color, peso = ESTILO_VIA[c]
-            # PolyLine con varias líneas (en vez de GeoJson, que rompe el mapa en streamlit-folium)
-            folium.PolyLine([[[la, lo] for lo, la in seg] for seg in lineas], color=color, weight=peso,
-                            opacity=.8, smooth_factor=1.0).add_to(m)
+    m = folium.Map(location=r.get("centro", CENTRO_DEFECTO), zoom_start=r.get("zoom", 6), control_scale=True)
+    por_clase = defaultdict(list)
+    for a in range(g.m):
+        c = g.clase[a]
+        if c >= 4 or (g.rev[a] != -1 and g.rev[a] < a):
+            continue                                      # solo vías principales; las de doble sentido una sola vez
+        u, v = g.au[a], g.av[a]
+        por_clase[c].append([[g.lat[u], g.lon[u]], [g.lat[v], g.lon[v]]])
+    for c, lineas in sorted(por_clase.items(), reverse=True):
+        color, peso = ESTILO_VIA[c]
+        folium.PolyLine(lineas, color=color, weight=peso, opacity=.8, smooth_factor=1.0).add_to(m)
     for b in sis.flota.bases.values():
         folium.CircleMarker([b.lat, b.lon], radius=6, color="#000000", weight=2, fill=True, fill_color="#9e9e9e",
                             fill_opacity=1, tooltip=f"Base: {b.nombre}").add_to(m)
@@ -72,235 +59,80 @@ def mapa_base(sis, usar_tiles, dibujar_red):
     return m
 
 
-def capa_dinamica(sis, sel_amb, punto, preview):
+def capa_dinamica(sis, punto, preview):
+    """Parte que cambia: rutas, ambulancias y punto elegido."""
     fg = folium.FeatureGroup(name="dinamico")
-    d, f, g = sis.despacho, sis.flota, sis.red.g
-    for a in sorted(sis.red.bloqueado):
-        u, v = g.au[a], g.av[a]
-        folium.PolyLine([[g.lat[u], g.lon[u]], [g.lat[v], g.lon[v]]], color="#d50000", weight=5, dash_array="6",
-                        tooltip="Vía cortada").add_to(fg)
+    d, f = sis.despacho, sis.flota
     for em in d.activas():
         if em.ruta:
-            resaltada = em.ambulancia_id == sel_amb
-            folium.PolyLine(em.ruta, color="#ef6c00" if resaltada else "#ffb74d", weight=6 if resaltada else 4,
-                            opacity=.95, tooltip=f"Ruta de {em.ambulancia_id} a la emergencia {em.id}").add_to(fg)
+            folium.PolyLine(em.ruta, color="#ef6c00", weight=5, opacity=.95,
+                            tooltip=f"Ruta de {em.ambulancia_id} a la incidencia {em.id}").add_to(fg)
         folium.CircleMarker([em.snap_lat, em.snap_lon], radius=9, color="#000000", weight=2, fill=True,
-                            fill_color="#d50000", fill_opacity=1,
-                            tooltip=f"Emergencia {em.id}: {ETQ_EM[em.estado]}"
-                                    + (" (acceso complicado)" if em.acceso_complicado else "")).add_to(fg)
-        if em.acceso_complicado:
-            folium.PolyLine([[em.lat, em.lon], [em.snap_lat, em.snap_lon]], color="#d50000", weight=2,
-                            dash_array="3").add_to(fg)
+                            fill_color="#d50000", fill_opacity=1, tooltip=f"Incidencia {em.id}").add_to(fg)
     mejor_id = None
     if preview:
-        _, filas = preview
-        con_ruta = [x for x in filas if x["eta_s"] is not None and x["ruta"]]
-        for x in con_ruta[1:3]:                             # alternativas (tenues): 2.ª y 3.ª más rápidas
+        con_ruta = [x for x in preview[1] if x["eta_s"] is not None and x["ruta"]]
+        for x in con_ruta[1:3]:                           # alternativas tenues: 2.ª y 3.ª más rápidas
             folium.PolyLine(x["ruta"], color="#9e9e9e", weight=3, dash_array="6", opacity=.8,
-                            tooltip=f"Alternativa: {x['id']} · {minutos(x['eta_s'])} min · {x['dist_m'] / 1000:.1f} km").add_to(fg)
-        if con_ruta:                                        # la principal: el camino más corto (Dijkstra) hasta el punto
-            mejor = con_ruta[0]
-            mejor_id = mejor["id"]
-            folium.PolyLine(mejor["ruta"], color="#0d47a1", weight=6, opacity=.95,
-                            tooltip=f"Camino más corto: {mejor['id']} · {minutos(mejor['eta_s'])} min · "
-                                    f"{mejor['dist_m'] / 1000:.1f} km").add_to(fg)
+                            tooltip=f"Alternativa: {x['id']} · {minutos(x['eta_s'])} min").add_to(fg)
+        if con_ruta:                                      # la principal: el camino más corto (Dijkstra)
+            mejor_id = con_ruta[0]["id"]
+            folium.PolyLine(con_ruta[0]["ruta"], color="#0d47a1", weight=6, opacity=.95,
+                            tooltip=f"Camino más corto: {mejor_id} · {minutos(con_ruta[0]['eta_s'])} min · "
+                                    f"{con_ruta[0]['dist_m'] / 1000:.1f} km").add_to(fg)
     for a in f.ambulancias.values():
-        resaltada = a.id == sel_amb or a.id == mejor_id
-        tip = (f"{a.id} · {ETIQUETA[a.estado]} · base {a.base_id}"
-               + (f" · ETA {minutos(a.eta_s)} min" if a.eta_s is not None else ""))
-        folium.CircleMarker([a.snap_lat, a.snap_lon], radius=9 if resaltada else 7, color="#ffeb3b" if resaltada else "#ffffff",
-                            weight=3, fill=True, fill_color=COLOR[a.estado], fill_opacity=1, tooltip=tip).add_to(fg)
+        marcada = a.id == mejor_id
+        folium.CircleMarker([a.snap_lat, a.snap_lon], radius=9 if marcada else 7, color="#ffeb3b" if marcada else "#ffffff",
+                            weight=3, fill=True, fill_color=COLOR[a.estado], fill_opacity=1,
+                            tooltip=f"{a.id} · {NOMBRE_ESTADO[a.estado]}").add_to(fg)
     if punto:
         folium.CircleMarker(list(punto), radius=6, color="#6a1b9a", weight=3, fill=True, fill_color="#ffffff",
                             fill_opacity=1, tooltip="Punto seleccionado").add_to(fg)
     return fg
 
 
-# ------------------------------------------------------------------ app
-def mapa_de_emergencia():
-    """Si el escenario no carga, al menos se ve un mapa de Murcia."""
-    st_folium(folium.Map(location=CENTRO_MURCIA, zoom_start=11), key="mapa_vacio", height=500, use_container_width=True,
-              returned_objects=[])
-
-
+# ------------------------------------------------------------------ página
 escenarios = listar_escenarios()
 if not escenarios:
-    st.error("No hay escenarios en data/. Ejecutad: python3 scripts/generar_demo.py")
+    st.error("No hay escenarios en data/. Ejecutad: python3 scripts/generar_espana.py")
     st.stop()
+sis = cargar_sistema(ESCENARIO if ESCENARIO in escenarios else next(iter(escenarios)))
+d = sis.despacho
 
-with st.sidebar:
-    st.header("Despacho 112")
-    carpeta = st.selectbox("Escenario", list(escenarios), format_func=lambda k: escenarios[k])
-    forzar_py = st.checkbox("Forzar motor Python (sin C++)", value=False)
-    try:
-        sis = cargar_sistema(carpeta, forzar_py)
-        flotas = listar_flotas(carpeta)
-    except Exception as exc:                            # datos incompletos o mal formados
-        st.error(f"No se pudo cargar el escenario «{carpeta}»: {exc}")
-        sis = None
-
-if sis is None:
-    st.title("Despacho de ambulancias 112")
-    st.warning("Escenario no disponible. Se muestra solo el mapa de Murcia. Revisad `data/<escenario>/` "
-               "con `python3 scripts/verificar_datos.py <escenario>`.")
-    mapa_de_emergencia()
-    st.stop()
-
-with st.sidebar:
-    flota_sel = st.selectbox("Flota (dataset de ambulancias)", list(flotas), format_func=lambda k: flotas[k],
-                             index=list(flotas).index(sis.flota_id), key=f"flota_{carpeta}")
-    if flota_sel != sis.flota_id:
-        sis.cambiar_flota(flota_sel)
-        for k in ("punto", "ultimo_click", "amb_sel", "amb_base"):
-            st.session_state.pop(k, None)
-    st.caption(f"Motor de grafos: {sis.red.motor} · {sis.red.g.n:,} vértices · {sis.red.g.m:,} arcos")
-    if sis.region.get("ficticio"):
-        st.warning("Escenario de demostración ficticio: las carreteras no son reales.")
-    st.divider()
-    trafico = st.slider("Factor de tráfico (×tiempo en todas las vías)", 1.0, 2.5, 1.0, 0.1,
-                        help="Estimación: no hay tráfico en tiempo real. Multiplica los tiempos de todas las vías.")
-    if abs(trafico - sis.red.factor[0]) > 1e-9:
-        sis.red.set_factores([trafico] * 6)
-        sis.despacho.recalcular_rutas_activas()
-    usar_tiles = st.checkbox("Mapa base de Internet (OpenStreetMap)", key=f"tiles_{carpeta}",
-                             value=sis.region.get("mapa_internet", not sis.region.get("ficticio")),
-                             help="Sin Internet se dibuja solo la red viaria.")
-    dibujar_todo = st.checkbox("Dibujar red viaria principal", key=f"red_{carpeta}_{usar_tiles}",
-                               value=sis.region.get("ficticio", False) or not usar_tiles,
-                               help="Con el mapa de Internet no hace falta. Desactivado, el mapa va más fluido.")
-    if st.button("Reiniciar escenario", width="stretch"):
-        sis.reiniciar()
-        for k in ("punto", "ultimo_click", "amb_sel"):
-            st.session_state.pop(k, None)
-        st.rerun()
-    st.divider()
-    st.markdown("**Leyenda**")
-    st.caption("Ambulancias (fijas): verde disponible, naranja en camino, azul ocupada, gris fuera de servicio. "
-               "Rojo: emergencia. Círculo negro: base. Círculo blanco con borde rojo: hospital. Morado: punto elegido. Línea azul: camino más corto; gris discontinua: alternativas.")
-
-clave_mapa = (carpeta, usar_tiles, dibujar_todo, forzar_py)
-if st.session_state.get("clave_mapa") != clave_mapa or "mapa_base" not in st.session_state:
-    st.session_state.mapa_base = mapa_base(sis, usar_tiles, dibujar_todo)
-    st.session_state.clave_mapa = clave_mapa
-
-st.title("Despacho de ambulancias 112")
-st.caption("Haz clic en el mapa para elegir un punto: se dibuja en azul el camino más corto (Dijkstra) de la ambulancia que "
-           "llega antes. «Registrar emergencia» la envía.")
-
-d, f = sis.despacho, sis.flota
-amb_ids = list(f.ambulancias)
-sel_amb = st.session_state.get("amb_sel", "—")
-sel_amb = None if sel_amb == "—" else sel_amb
+if "mapa_base" not in st.session_state:
+    st.session_state.mapa_base = mapa_base(sis)
 punto = st.session_state.get("punto")
 preview = d.ranking(*punto) if punto else None
 
-col_mapa, col_panel = st.columns([3, 2], gap="medium")
-with col_mapa:
-    # El mapa base no cambia entre ejecuciones (la vista/zoom del usuario se conserva); lo que cambia va en una capa aparte.
-    capa = capa_dinamica(sis, sel_amb, punto, preview)
-    ret = st_folium(copy.deepcopy(st.session_state.mapa_base), feature_group_to_add=capa, key="mapa", height=640,
-                    use_container_width=True, returned_objects=["last_clicked"]) or {}
-    click = ret.get("last_clicked")
-    if click and click != st.session_state.get("ultimo_click"):
-        st.session_state.ultimo_click = click
-        st.session_state.punto = (click["lat"], click["lng"])
-        st.rerun()
-    e = f.resumen_estados()
-    st.caption(f"Disponibles: {e[DISPONIBLE]} · En camino: {e[EN_CAMINO]} · Ocupadas: {e[OCUPADA]} · "
-               f"Fuera de servicio: {e[FUERA_SERVICIO]}")
+st.title("Despacho de ambulancias 112")
+st.caption("Pincha un punto del mapa: se dibuja en azul el camino más corto de la ambulancia que llega antes.")
 
-with col_panel:
-    zonas = {z["nombre"]: z for z in sis.region.get("zonas", [])}
-    c1, c2 = st.columns([2, 1])
-    zona = c1.selectbox("Ir a una zona", ["—"] + list(zonas), label_visibility="collapsed")
-    if c2.button("Elegir punto", width="stretch", disabled=zona == "—"):
-        st.session_state.punto = (zonas[zona]["lat"], zonas[zona]["lon"])
-        st.rerun()
-    if punto:
-        mejor = next((x for x in (preview[1] if preview else []) if x["eta_s"] is not None), None)
-        resumen = (f" · Camino más corto: **{mejor['id']}**, {minutos(mejor['eta_s'])} min, {mejor['dist_m'] / 1000:.1f} km"
-                   if mejor else " · Ninguna ambulancia puede llegar")
-        st.info(f"Punto: **{punto[0]:.5f}, {punto[1]:.5f}**{resumen}")
+ret = st_folium(copy.deepcopy(st.session_state.mapa_base), feature_group_to_add=capa_dinamica(sis, punto, preview),
+                key="mapa", height=620, use_container_width=True, returned_objects=["last_clicked"]) or {}
+click = ret.get("last_clicked")
+if click and click != st.session_state.get("ultimo_click"):
+    st.session_state.ultimo_click = click
+    st.session_state.punto = (click["lat"], click["lng"])
+    st.rerun()
+
+b1, b2, texto = st.columns([1, 1, 4], vertical_alignment="center")
+if b1.button("Registrar incidencia", type="primary", disabled=not punto, width="stretch"):
+    d.crear_emergencia(*punto)
+    st.session_state.pop("punto", None)               # el punto ya es una incidencia: se quita la vista previa
+    st.rerun()
+if b2.button("Limpiar", width="stretch"):
+    sis.reiniciar()
+    for k in ("punto", "ultimo_click"):
+        st.session_state.pop(k, None)
+    st.rerun()
+
+if punto:
+    mejor = next((x for x in preview[1] if x["eta_s"] is not None), None)
+    texto.write(f"Más cercana: **{mejor['id']}** · {minutos(mejor['eta_s'])} min · {mejor['dist_m'] / 1000:.1f} km"
+                if mejor else "Ninguna ambulancia puede llegar a ese punto.")
+elif d.emergencias:
+    ultima = d.emergencias[max(d.emergencias)]
+    if ultima.estado == PENDIENTE:
+        texto.write(f"Incidencia {ultima.id}: sin ambulancias disponibles (en cola).")
     else:
-        st.info("Haz clic en el mapa para elegir un punto.")
-    b = st.columns(3)
-    if b[0].button("Registrar emergencia", type="primary", width="stretch", disabled=not punto):
-        d.crear_emergencia(*punto)
-        st.session_state.pop("punto", None)                 # el punto ya es una emergencia: se quita la vista previa
-        st.rerun()
-    if b[1].button("4 simultáneas", width="stretch",
-                   help="Crea 4 emergencias a la vez en puntos aleatorios de la red y las asigna de forma global."):
-        g, rng = sis.red.g, random.Random(len(d.emergencias) + 1)
-        pts = []
-        for _ in range(4):
-            a = rng.randrange(g.m); pts.append(g.punto(a, rng.random()))
-        d.asignar_lote([d.crear_emergencia(la, lo, asignar=False) for la, lo in pts]); st.rerun()
-    if b[2].button("Cortar vía", width="stretch", disabled=not punto,
-                   help="Corta la vía más cercana al punto (ambos sentidos) y recalcula las rutas afectadas."):
-        s = sis.red.snap(*punto)
-        sis.red.cortar_via(s.arco); d.log("Vía cortada"); d.recalcular_rutas_activas(); st.rerun()
-    if sis.red.bloqueado and st.button("Reabrir todas las vías", width="stretch"):
-        sis.red.abrir_todas(); d.log("Vías reabiertas"); d.asignar_pendientes(); st.rerun()
-
-    t1, t2, t3, t4, t5 = st.tabs(["Ambulancias", "Emergencias", "Rutas y tiempos", "Bases", "Registro"])
-
-    with t1:
-        filas = [{"ID": a.id, "Estado": ETIQUETA[a.estado], "Base ref.": a.base_id, "Lat": round(a.snap_lat, 5),
-                  "Lon": round(a.snap_lon, 5), "ETA (min)": minutos(a.eta_s)} for a in f.ambulancias.values()]
-        st.dataframe(filas, hide_index=True, width="stretch")
-        sel = st.selectbox("Resaltar una ambulancia en el mapa", ["—"] + amb_ids, key="amb_sel")
-        a = f.ambulancias.get(sel)
-        if a is None:
-            pass
-        elif a.estado == FUERA_SERVICIO:
-            if st.button("Reincorporar al servicio", width="stretch"):
-                f.fuera_de_servicio(a.id, False); d.asignar_pendientes(); st.rerun()
-        elif a.estado != EN_CAMINO:
-            if st.button("Poner fuera de servicio", width="stretch"):
-                f.fuera_de_servicio(a.id); st.rerun()
-
-    with t2:
-        ems = sorted(d.emergencias.values(), key=lambda x: -x.id)
-        if not ems:
-            st.caption("Sin emergencias todavía.")
-        for em in ems:
-            with st.container(border=True):
-                st.markdown(f"**Emergencia {em.id}** · {ETQ_EM[em.estado]}"
-                            + (f" · **{em.ambulancia_id}** · ETA {minutos(em.eta_s)} min" if em.ambulancia_id else ""))
-                if em.acceso_complicado:
-                    st.warning(f"Acceso complicado: {em.dist_via_m:.0f} m hasta la carretera más cercana")
-                if em.nota:
-                    st.caption(em.nota)
-                if em.estado != FINALIZADA and st.button("Finalizar y liberar ambulancia" if em.ambulancia_id else "Cancelar",
-                                                         key=f"fin{em.id}"):
-                    d.finalizar(em.id); st.rerun()
-
-    with t3:
-        st.markdown("**Vista previa del punto elegido** (línea morada discontinua: la ambulancia que iría)")
-        if preview:
-            st.dataframe([{"Ambulancia": x["id"], "Estado": ETIQUETA[x["estado"]], "ETA (min)": minutos(x["eta_s"]),
-                           "Ruta (km)": None if x["dist_m"] is None else round(x["dist_m"] / 1000, 2), "Nota": x["nota"]}
-                          for x in preview[1]], hide_index=True, width="stretch")
-        else:
-            st.caption("Elige un punto en el mapa.")
-        if d.emergencias:
-            st.markdown("**Cálculo de una emergencia asignada**")
-            ids = sorted(d.emergencias, reverse=True)
-            eid = st.selectbox("Emergencia", ids, format_func=lambda i: f"Emergencia {i} · {ETQ_EM[d.emergencias[i].estado]}")
-            em = d.emergencias[eid]
-            if em.candidatos:
-                st.dataframe([{"Ambulancia": x["id"], "ETA (min)": minutos(x["eta_s"]),
-                               "Ruta (km)": None if x["dist_m"] is None else round(x["dist_m"] / 1000, 2),
-                               "Elegida": "sí" if x["id"] == em.ambulancia_id else "", "Nota": x["nota"]}
-                              for x in sorted(em.candidatos, key=lambda x: (x["eta_s"] is None, x["eta_s"] or 0))],
-                             hide_index=True, width="stretch")
-
-    with t4:
-        for base in f.bases.values():
-            propias = f.ambulancias_de_base(base.id)
-            st.markdown(f"**{base.nombre}** ({base.lat:.4f}, {base.lon:.4f})")
-            st.caption(", ".join(f"{a.id} ({a.estado})" for a in propias) or "sin ambulancias")
-
-    with t5:
-        for t_, txt in reversed(d.eventos[-40:]):
-            st.text(txt)
+        texto.write(f"Incidencia {ultima.id}: **{ultima.ambulancia_id}** en camino · {minutos(ultima.eta_s)} min")
