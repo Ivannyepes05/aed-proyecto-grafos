@@ -152,7 +152,7 @@ def capa_dinamica(sis, sel_amb, punto, preview, factor_mov):
         mejor = next((x for x in filas if x["eta_s"] is not None), None)
         if mejor:
             folium.PolyLine(mejor["ruta"], color="#6a1b9a", weight=4, dash_array="8", opacity=.9,
-                            tooltip=f"Vista previa: {mejor['id']} ({minutos(mejor['eta_s'])} min)").add_to(fg)
+                            tooltip=f"Si registras la emergencia aquí, irá {mejor['id']} ({minutos(mejor['eta_s'])} min)").add_to(fg)
     animadas = []
     for a in f.ambulancias.values():
         sel = a.id == sel_amb
@@ -259,7 +259,8 @@ st.caption("Haz clic en el mapa para elegir el punto de la emergencia. Se calcul
 sis.avanzar(time.time(), factor_mov)            # el reloj de simulación avanza hasta "ahora"
 d, f = sis.despacho, sis.flota
 amb_ids = list(f.ambulancias)
-sel_amb = st.session_state.get("amb_sel", amb_ids[0])
+sel_amb = st.session_state.get("amb_sel", "—")
+sel_amb = None if sel_amb == "—" else sel_amb
 punto = st.session_state.get("punto")
 preview = d.ranking(*punto) if punto else None
 
@@ -291,7 +292,9 @@ with col_panel:
         st.info("Haz clic en el mapa para elegir un punto.")
     b = st.columns(3)
     if b[0].button("Registrar emergencia", type="primary", width="stretch", disabled=not punto):
-        d.crear_emergencia(*punto); st.rerun()
+        d.crear_emergencia(*punto)
+        st.session_state.pop("punto", None)                 # el punto ya es una emergencia: se quita la vista previa
+        st.rerun()
     if b[1].button("4 simultáneas", width="stretch",
                    help="Crea 4 emergencias a la vez en puntos aleatorios de la red y las asigna de forma global."):
         g, rng = sis.red.g, random.Random(len(d.emergencias) + 1)
@@ -312,9 +315,11 @@ with col_panel:
         filas = [{"ID": a.id, "Estado": ETIQUETA[a.estado], "Base ref.": a.base_id, "Lat": round(a.snap_lat, 5),
                   "Lon": round(a.snap_lon, 5), "ETA (min)": minutos(a.eta_s)} for a in f.ambulancias.values()]
         st.dataframe(filas, hide_index=True, width="stretch")
-        sel = st.selectbox("Ambulancia seleccionada", amb_ids, index=amb_ids.index(sel_amb), key="amb_sel")
-        a = f.ambulancias[sel]
-        if a.estado == FUERA_SERVICIO:
+        sel = st.selectbox("Resaltar una ambulancia en el mapa", ["—"] + amb_ids, key="amb_sel")
+        a = f.ambulancias.get(sel)
+        if a is None:
+            pass
+        elif a.estado == FUERA_SERVICIO:
             if st.button("Reincorporar al servicio", width="stretch"):
                 f.fuera_de_servicio(a.id, False); d.asignar_pendientes(); st.rerun()
         elif a.estado != EN_CAMINO:
@@ -338,7 +343,7 @@ with col_panel:
                     d.finalizar(em.id); st.rerun()
 
     with t3:
-        st.markdown("**Vista previa del punto elegido**")
+        st.markdown("**Vista previa del punto elegido** (línea morada discontinua: la ambulancia que iría)")
         if preview:
             st.dataframe([{"Ambulancia": x["id"], "Estado": ETIQUETA[x["estado"]], "ETA (min)": minutos(x["eta_s"]),
                            "Ruta (km)": None if x["dist_m"] is None else round(x["dist_m"] / 1000, 2), "Nota": x["nota"]}
