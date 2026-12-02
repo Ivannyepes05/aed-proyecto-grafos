@@ -1,0 +1,70 @@
+{
+  "nombre": "Flota estándar (3 en bases + 5 en la calle)",
+  "descripcion": "Ambulancias fijas: 3 estacionadas en sus bases y 5 en la calle, en pueblos y ciudades distintos. Posiciones aproximadas.",
+  "ambulancias": [
+    {
+      "id": "A01",
+      "base": "B1",
+      "ubicacion": "En la base de Madrid",
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A02",
+      "base": "B2",
+      "ubicacion": "En la base de Barcelona",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A03",
+      "base": "B3",
+      "ubicacion": "En la base de Sevilla",
+      "lat": 37.3891,
+      "lon": -5.9845,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A04",
+      "base": "B1",
+      "ubicacion": "En la calle, en Valdepeñas",
+      "lat": 38.7612,
+      "lon": -3.3856,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A05",
+      "base": "B6",
+      "ubicacion": "En la calle, en Calatayud",
+      "lat": 41.3533,
+      "lon": -1.6436,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A06",
+      "base": "B1",
+      "ubicacion": "En la calle, en Medina del Campo",
+      "lat": 41.3125,
+      "lon": -4.9139,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A07",
+      "base": "B3",
+      "ubicacion": "En la calle, en Antequera",
+      "lat": 37.0194,
+      "lon": -4.5612,
+      "vel_kmh": 90
+    },
+    {
+      "id": "A08",
+      "base": "B7",
+      "ubicacion": "En la calle, en Lorca",
+      "lat": 37.6712,
+      "lon": -1.7017,
+      "vel_kmh": 90
+    }
+  ]
+}

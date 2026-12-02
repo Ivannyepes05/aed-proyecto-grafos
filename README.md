@@ -4,7 +4,9 @@ Simulador del centro de coordinación 112 para Murcia y alrededores. Al recibir 
 tiempo de llegada de cada ambulancia **desde su posición actual** (no desde su base) y envía la más rápida.
 Actividad de AED1, tema 4 (Grafos): el núcleo de grafos está en **C++** y la interfaz en Python/Streamlit.
 
-> ⚠️ El escenario incluido (`murcia_demo`) es una **red viaria FICTICIA** para poder ejecutar sin Internet. Las carreteras no son reales.
+> ⚠️ Los escenarios incluidos (`espana_demo`, de toda la España peninsular, y `murcia_demo`) son **redes viarias FICTICIAS**
+> (`espana_demo` se genera con `scripts/generar_espana.py`: autovías aproximadas entre ciudades y pueblos, 3 ambulancias en bases y
+> 5 en la calle), pensadas para poder ejecutar sin Internet. Las carreteras no son reales.
 > Los datos reales de OpenStreetMap se descargan con `scripts/descargar_osm.py` (necesita Internet). Las coordenadas de bases,
 > hospitales y ambulancias del escenario son **aproximadas**: verificadlas. Los tiempos son **estimaciones** (velocidades medias por tipo de vía).
 

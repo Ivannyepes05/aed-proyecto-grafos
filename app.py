@@ -154,9 +154,11 @@ with st.sidebar:
     if abs(trafico - sis.red.factor[0]) > 1e-9:
         sis.red.set_factores([trafico] * 6)
         sis.despacho.recalcular_rutas_activas()
-    usar_tiles = st.checkbox("Mapa base de Internet (OpenStreetMap)", value=not sis.region.get("ficticio"),
+    usar_tiles = st.checkbox("Mapa base de Internet (OpenStreetMap)", key=f"tiles_{carpeta}",
+                             value=sis.region.get("mapa_internet", not sis.region.get("ficticio")),
                              help="Sin Internet se dibuja solo la red viaria.")
-    dibujar_todo = st.checkbox("Dibujar red viaria principal", value=not usar_tiles,
+    dibujar_todo = st.checkbox("Dibujar red viaria principal", key=f"red_{carpeta}_{usar_tiles}",
+                               value=sis.region.get("ficticio", False) or not usar_tiles,
                                help="Con el mapa de Internet no hace falta. Desactivado, el mapa va más fluido.")
     if st.button("Reiniciar escenario", width="stretch"):
         sis.reiniciar()
