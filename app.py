@@ -16,6 +16,11 @@ from core.sistema import Sistema, listar_escenarios
 
 st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
 
+# Quita la barra superior de Streamlit (Deploy y menú de tres puntos) y reduce el margen superior.
+st.markdown("<style>[data-testid='stToolbar'], [data-testid='stDeployButton'], [data-testid='stMainMenu'], "
+            "#MainMenu, footer {display: none !important;} [data-testid='stHeader'] {background: transparent;}</style>",
+            unsafe_allow_html=True)
+
 # Leaflet se sirve desde static/ (ver .streamlit/config.toml): sin depender de CDNs externos, que pueden estar bloqueados.
 folium.Map.default_js = [("leaflet", "/app/static/leaflet/leaflet.js")]
 folium.Map.default_css = [("leaflet_css", "/app/static/leaflet/leaflet.css")]

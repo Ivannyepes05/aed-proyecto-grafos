@@ -2,5 +2,9 @@
 # Sirve static/ en /app/static (Leaflet incluido en el proyecto: el mapa no depende de ningún CDN)
 enableStaticServing = true
 
+[client]
+# Oculta el botón Deploy y el menú de tres puntos
+toolbarMode = "minimal"
+
 [browser]
 gatherUsageStats = false
