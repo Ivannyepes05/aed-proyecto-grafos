@@ -15,6 +15,10 @@ from core.sistema import Sistema, listar_escenarios, listar_flotas
 
 st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
 
+# Leaflet se sirve desde static/ (ver .streamlit/config.toml): sin depender de CDNs externos, que pueden estar bloqueados.
+folium.Map.default_js = [("leaflet", "/app/static/leaflet/leaflet.js")]
+folium.Map.default_css = [("leaflet_css", "/app/static/leaflet/leaflet.css")]
+
 COLOR = {DISPONIBLE: "#2e7d32", EN_CAMINO: "#ef6c00", OCUPADA: "#1565c0", FUERA_SERVICIO: "#757575"}
 ETIQUETA = {DISPONIBLE: "Disponible", EN_CAMINO: "En camino", OCUPADA: "Ocupada",
             FUERA_SERVICIO: "Fuera de servicio"}
@@ -45,9 +49,6 @@ def mapa_base(sis, usar_tiles, dibujar_red):
     r, g = sis.region, sis.red.g
     m = folium.Map(location=r.get("centro", CENTRO_MURCIA), zoom_start=r.get("zoom", 11), control_scale=True,
                    tiles="OpenStreetMap" if usar_tiles else None)
-    if usar_tiles:
-        folium.TileLayer("CartoDB positron", name="Mapa claro (alternativo)", show=False).add_to(m)
-        folium.LayerControl(collapsed=True).add_to(m)
     if dibujar_red:
         por_clase = defaultdict(list)
         for a in range(g.m):
@@ -58,10 +59,9 @@ def mapa_base(sis, usar_tiles, dibujar_red):
             por_clase[c].append([[g.lon[u], g.lat[u]], [g.lon[v], g.lat[v]]])
         for c, lineas in sorted(por_clase.items(), reverse=True):
             color, peso = ESTILO_VIA[c]
-            folium.GeoJson({"type": "Feature", "properties": {},
-                            "geometry": {"type": "MultiLineString", "coordinates": lineas}},
-                           style_function=lambda _f, color=color, peso=peso: {"color": color, "weight": peso, "opacity": .8}
-                           ).add_to(m)
+            # PolyLine con varias líneas (en vez de GeoJson, que rompe el mapa en streamlit-folium)
+            folium.PolyLine([[[la, lo] for lo, la in seg] for seg in lineas], color=color, weight=peso,
+                            opacity=.8, smooth_factor=1.0).add_to(m)
     for b in sis.flota.bases.values():
         folium.CircleMarker([b.lat, b.lon], radius=6, color="#000000", weight=2, fill=True, fill_color="#9e9e9e",
                             fill_opacity=1, tooltip=f"Base: {b.nombre}").add_to(m)
@@ -170,7 +170,6 @@ with st.sidebar:
 
 clave_mapa = (carpeta, usar_tiles, dibujar_todo, forzar_py)
 if st.session_state.get("clave_mapa") != clave_mapa:
-    st.session_state.mapa_base = mapa_base(sis, usar_tiles, dibujar_todo)
     st.session_state.clave_mapa = clave_mapa
     st.session_state.vista = {"center": sis.region.get("centro", CENTRO_MURCIA), "zoom": sis.region.get("zoom", 11)}
 
@@ -187,8 +186,9 @@ preview = d.ranking(*punto) if punto else None
 col_mapa, col_panel = st.columns([3, 2], gap="medium")
 with col_mapa:
     vista = st.session_state.vista
-    ret = st_folium(st.session_state.mapa_base, feature_group_to_add=capa_dinamica(sis, sel_amb, punto, preview),
-                    center=vista["center"], zoom=vista["zoom"], key="mapa", height=640, use_container_width=True,
+    mapa = mapa_base(sis, usar_tiles, dibujar_todo)
+    capa_dinamica(sis, sel_amb, punto, preview).add_to(mapa)
+    ret = st_folium(mapa, center=vista["center"], zoom=vista["zoom"], key="mapa", height=640, use_container_width=True,
                     returned_objects=["last_clicked", "center", "zoom"])
     ret = ret or {}
     if ret.get("zoom"):                                  # recordar la vista para que el mapa no salte tras cada clic

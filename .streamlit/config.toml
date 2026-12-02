@@ -1,0 +1,6 @@
+[server]
+# Sirve static/ en /app/static (Leaflet incluido en el proyecto: el mapa no depende de ningún CDN)
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
