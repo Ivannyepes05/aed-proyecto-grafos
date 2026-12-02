@@ -35,7 +35,7 @@
 
 | Fichero | Flota | Ambulancias |
 |---|---|---|
-| `flotas/estandar.json` | Flota estándar (3 en bases, 5 en la calle, 12 en ronda) | 20 |
+| `flotas/estandar.json` | Flota estándar (3 en bases, 5 en la calle, 14 en ronda) | 22 |
 
 Separarlos permite cambiar de ciudad (otro grafo) o de escenario de flota sin tocar el resto.
 Las coordenadas de bases, hospitales y ambulancias son **aproximadas**: verificadlas en un mapa.

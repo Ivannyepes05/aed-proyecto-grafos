@@ -1,5 +1,5 @@
 {
-  "nombre": "Flota estándar (3 en bases, 5 en la calle, 12 en ronda)",
+  "nombre": "Flota estándar (3 en bases, 5 en la calle, 14 en ronda)",
   "descripcion": "3 ambulancias estacionadas en sus bases, 5 fijas en la calle (pueblos y ciudades distintos) y 12 en movimiento, circulando de ida y vuelta por las carreteras. Posiciones aproximadas.",
   "ambulancias": [
     {
@@ -69,10 +69,10 @@
     {
       "id": "A09",
       "base": "B1",
-      "ubicacion": "En ronda: Madrid ↔ Zaragoza",
+      "ubicacion": "En ronda: Madrid → Alcalá de Henares → Guadalajara → Madrid",
       "lat": 40.4168,
       "lon": -3.7038,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -80,41 +80,55 @@
             -3.7038
           ],
           [
-            41.6488,
-            -0.8891
+            40.482,
+            -3.364
+          ],
+          [
+            40.6329,
+            -3.1669
           ]
         ],
-        "fase": 0.0
+        "fase": 0.0,
+        "circular": true
       }
     },
     {
       "id": "A10",
-      "base": "B4",
-      "ubicacion": "En ronda: Valencia ↔ Cuenca",
-      "lat": 39.4699,
-      "lon": -0.3763,
-      "vel_kmh": 90,
+      "base": "B1",
+      "ubicacion": "En ronda: Madrid → Toledo → Ocaña → Aranjuez → Madrid",
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
-            39.4699,
-            -0.3763
+            40.4168,
+            -3.7038
           ],
           [
-            40.0704,
-            -2.1374
+            39.8628,
+            -4.0273
+          ],
+          [
+            39.9553,
+            -3.4994
+          ],
+          [
+            40.0333,
+            -3.6027
           ]
         ],
-        "fase": 0.35
+        "fase": 0.4,
+        "circular": true
       }
     },
     {
       "id": "A11",
       "base": "B3",
-      "ubicacion": "En ronda: Sevilla ↔ Córdoba",
+      "ubicacion": "En ronda: Sevilla → Utrera → Jerez → Sevilla",
       "lat": 37.3891,
       "lon": -5.9845,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -122,41 +136,25 @@
             -5.9845
           ],
           [
-            37.8882,
-            -4.7794
+            37.182,
+            -5.781
+          ],
+          [
+            36.685,
+            -6.1261
           ]
         ],
-        "fase": 0.1
+        "fase": 0.1,
+        "circular": true
       }
     },
     {
       "id": "A12",
-      "base": "B1",
-      "ubicacion": "En ronda: Valladolid ↔ Burgos",
-      "lat": 41.6523,
-      "lon": -4.7245,
-      "vel_kmh": 90,
-      "movimiento": {
-        "puntos": [
-          [
-            41.6523,
-            -4.7245
-          ],
-          [
-            42.3439,
-            -3.6969
-          ]
-        ],
-        "fase": 0.6
-      }
-    },
-    {
-      "id": "A13",
       "base": "B2",
-      "ubicacion": "En ronda: Barcelona ↔ Castellón",
+      "ubicacion": "En ronda: Barcelona → Manresa → Igualada → Barcelona",
       "lat": 41.3874,
       "lon": 2.1686,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -164,20 +162,55 @@
             2.1686
           ],
           [
-            39.9864,
-            -0.0513
+            41.725,
+            1.826
+          ],
+          [
+            41.579,
+            1.617
           ]
         ],
-        "fase": 0.25
+        "fase": 0.55,
+        "circular": true
+      }
+    },
+    {
+      "id": "A13",
+      "base": "B4",
+      "ubicacion": "En ronda: Valencia → Xàtiva → Almansa → Gandía → Valencia",
+      "lat": 39.4699,
+      "lon": -0.3763,
+      "vel_kmh": 45,
+      "movimiento": {
+        "puntos": [
+          [
+            39.4699,
+            -0.3763
+          ],
+          [
+            38.99,
+            -0.52
+          ],
+          [
+            38.8697,
+            -1.0975
+          ],
+          [
+            38.968,
+            -0.181
+          ]
+        ],
+        "fase": 0.25,
+        "circular": true
       }
     },
     {
       "id": "A14",
       "base": "B5",
-      "ubicacion": "En ronda: Bilbao ↔ San Sebastián",
+      "ubicacion": "En ronda: Bilbao → Durango → Eibar → Tolosa → Vitoria → Bilbao",
       "lat": 43.263,
       "lon": -2.935,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -185,41 +218,59 @@
             -2.935
           ],
           [
-            43.3183,
-            -1.9812
+            43.171,
+            -2.634
+          ],
+          [
+            43.184,
+            -2.472
+          ],
+          [
+            43.1347,
+            -2.075
+          ],
+          [
+            42.8467,
+            -2.6716
           ]
         ],
-        "fase": 0.8
+        "fase": 0.8,
+        "circular": true
       }
     },
     {
       "id": "A15",
       "base": "B3",
-      "ubicacion": "En ronda: Málaga ↔ Granada",
-      "lat": 36.7213,
-      "lon": -4.4214,
-      "vel_kmh": 90,
+      "ubicacion": "En ronda: Granada → Loja → Antequera → Granada",
+      "lat": 37.1773,
+      "lon": -3.5986,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
-            36.7213,
-            -4.4214
-          ],
-          [
             37.1773,
             -3.5986
+          ],
+          [
+            37.17,
+            -4.15
+          ],
+          [
+            37.0194,
+            -4.5612
           ]
         ],
-        "fase": 0.45
+        "fase": 0.45,
+        "circular": true
       }
     },
     {
       "id": "A16",
       "base": "B3",
-      "ubicacion": "En ronda: Badajoz ↔ Cáceres",
+      "ubicacion": "En ronda: Badajoz → Mérida → Zafra → Badajoz",
       "lat": 38.8794,
       "lon": -6.9707,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -227,20 +278,25 @@
             -6.9707
           ],
           [
-            39.4753,
-            -6.3724
+            38.9161,
+            -6.3437
+          ],
+          [
+            38.4171,
+            -6.4192
           ]
         ],
-        "fase": 0.15
+        "fase": 0.15,
+        "circular": true
       }
     },
     {
       "id": "A17",
       "base": "B7",
-      "ubicacion": "En ronda: Murcia ↔ Alicante",
+      "ubicacion": "En ronda: Murcia → Orihuela → Elche → Murcia",
       "lat": 37.9922,
       "lon": -1.1307,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -248,20 +304,25 @@
             -1.1307
           ],
           [
-            38.3452,
-            -0.481
+            38.085,
+            -0.944
+          ],
+          [
+            38.2699,
+            -0.6981
           ]
         ],
-        "fase": 0.7
+        "fase": 0.7,
+        "circular": true
       }
     },
     {
       "id": "A18",
       "base": "B8",
-      "ubicacion": "En ronda: Oviedo ↔ León",
+      "ubicacion": "En ronda: Oviedo → Avilés → Gijón → Oviedo",
       "lat": 43.3614,
       "lon": -5.8494,
-      "vel_kmh": 90,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
@@ -269,53 +330,140 @@
             -5.8494
           ],
           [
-            42.5987,
-            -5.5671
+            43.556,
+            -5.922
+          ],
+          [
+            43.5322,
+            -5.6611
           ]
         ],
-        "fase": 0.3
+        "fase": 0.3,
+        "circular": true
       }
     },
     {
       "id": "A19",
-      "base": "B8",
-      "ubicacion": "En ronda: A Coruña ↔ Vigo",
-      "lat": 43.3623,
-      "lon": -8.4115,
-      "vel_kmh": 90,
+      "base": "B1",
+      "ubicacion": "En ronda: Valladolid → Medina de Rioseco → Benavente → Zamora → Tordesillas → Valladolid",
+      "lat": 41.6523,
+      "lon": -4.7245,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
-            43.3623,
-            -8.4115
+            41.6523,
+            -4.7245
           ],
           [
-            42.2406,
-            -8.7207
+            41.883,
+            -5.043
+          ],
+          [
+            42.002,
+            -5.677
+          ],
+          [
+            41.5033,
+            -5.7446
+          ],
+          [
+            41.5018,
+            -5.0034
           ]
         ],
-        "fase": 0.55
+        "fase": 0.6,
+        "circular": true
       }
     },
     {
       "id": "A20",
-      "base": "B7",
-      "ubicacion": "En ronda: Albacete ↔ Murcia",
-      "lat": 38.9943,
-      "lon": -1.8585,
-      "vel_kmh": 90,
+      "base": "B1",
+      "ubicacion": "En ronda: Ciudad Real → Almagro → Manzanares → Valdepeñas → Ciudad Real",
+      "lat": 38.9863,
+      "lon": -3.9291,
+      "vel_kmh": 45,
       "movimiento": {
         "puntos": [
           [
-            38.9943,
-            -1.8585
+            38.9863,
+            -3.9291
           ],
           [
-            37.9922,
-            -1.1307
+            38.889,
+            -3.71
+          ],
+          [
+            38.999,
+            -3.369
+          ],
+          [
+            38.7612,
+            -3.3856
           ]
         ],
-        "fase": 0.9
+        "fase": 0.9,
+        "circular": true
+      }
+    },
+    {
+      "id": "A21",
+      "base": "B6",
+      "ubicacion": "En ronda: Zaragoza → Huesca → Ejea de los Caballeros → Tudela → Zaragoza",
+      "lat": 41.6488,
+      "lon": -0.8891,
+      "vel_kmh": 45,
+      "movimiento": {
+        "puntos": [
+          [
+            41.6488,
+            -0.8891
+          ],
+          [
+            42.1401,
+            -0.4089
+          ],
+          [
+            42.127,
+            -1.138
+          ],
+          [
+            42.0617,
+            -1.6061
+          ]
+        ],
+        "fase": 0.2,
+        "circular": true
+      }
+    },
+    {
+      "id": "A22",
+      "base": "B3",
+      "ubicacion": "En ronda: Córdoba → Puente Genil → Antequera → Lucena → Córdoba",
+      "lat": 37.8882,
+      "lon": -4.7794,
+      "vel_kmh": 45,
+      "movimiento": {
+        "puntos": [
+          [
+            37.8882,
+            -4.7794
+          ],
+          [
+            37.388,
+            -4.769
+          ],
+          [
+            37.0194,
+            -4.5612
+          ],
+          [
+            37.4088,
+            -4.4852
+          ]
+        ],
+        "fase": 0.65,
+        "circular": true
       }
     }
   ]

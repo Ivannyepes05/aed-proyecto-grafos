@@ -1,8 +1,9 @@
 """Rondas de las ambulancias disponibles que circulan por la red viaria.
 
-Una ronda es un recorrido de ida y vuelta entre varios puntos, calculado con Dijkstra sobre la propia red
-(la ambulancia solo circula por arcos del grafo). La posición es una función DETERMINISTA del reloj de simulación:
-    s(t) = s0 + v·t   (metros recorridos, con rebote en los extremos)
+Una ronda es un recorrido por varios puntos, calculado con Dijkstra sobre la propia red (la ambulancia solo circula
+por arcos del grafo). Puede ser CIRCULAR (vuelve al primer punto y repite el circuito) o de vaivén (ida y vuelta).
+La posición es una función DETERMINISTA del reloj de simulación:
+    s(t) = s0 + v·t   (metros recorridos; módulo la longitud del circuito, o con rebote en el vaivén)
 Así el servidor y el navegador calculan la misma posición sin sincronizarse continuamente: el navegador anima el
 marcador entre dos interacciones y el servidor recalcula la posición exacta en cuanto el usuario hace algo.
 """
@@ -44,7 +45,10 @@ def _camino(g, a, b, bloqueado=()):
 
 
 class Ronda:
-    def __init__(self, g, puntos, vel_kmh=90.0, fase=0.0):
+    def __init__(self, g, puntos, vel_kmh=90.0, fase=0.0, circular=False):
+        self.circular = circular
+        if circular and len(puntos) > 2:
+            puntos = list(puntos) + [puntos[0]]                   # cerrar el circuito
         if len(puntos) < 2:
             raise ValueError("una ronda necesita al menos dos puntos")
         self.v = vel_kmh / 3.6                                    # m/s en tiempo de modelo
@@ -63,11 +67,14 @@ class Ronda:
         self.s0 = (fase % 1.0) * self.total
 
     def punto(self, s):
-        """(lat, lon) tras recorrer s metros (ida y vuelta)."""
+        """(lat, lon) tras recorrer s metros."""
         L = self.total
-        s %= 2 * L
-        if s > L:
-            s = 2 * L - s
+        if self.circular:
+            s %= L
+        else:
+            s %= 2 * L
+            if s > L:
+                s = 2 * L - s
         i = min(max(bisect.bisect_left(self.cum, s), 1), len(self.cum) - 1)
         f = (s - self.cum[i - 1]) / max(1e-9, self.cum[i] - self.cum[i - 1])
         a, b = self.pts[i - 1], self.pts[i]
@@ -79,5 +86,6 @@ class Ronda:
 
     def datos_js(self, ident, t_sim):
         """Datos para animar el marcador en el navegador (ver app.py)."""
-        return {"pts": self.pts, "cum": self.cum, "total": self.total, "ida_vuelta": True,
-                "s0": (self.s0 + self.v * t_sim) % (2 * self.total), "v": self.v}
+        modo = "circular" if self.circular else "vaiven"
+        return {"pts": self.pts, "cum": self.cum, "total": self.total, "modo": modo,
+                "s0": (self.s0 + self.v * t_sim) % (self.total if self.circular else 2 * self.total), "v": self.v}

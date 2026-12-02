@@ -54,7 +54,7 @@ class Moviles(MacroElement):
     """Anima marcadores en el NAVEGADOR (JavaScript) entre dos interacciones: no hace falta recargar la página.
 
     Cada marcador sigue una polilínea con la distancia (o el tiempo) acumulada `cum`: en s0 + v·t, con rebote
-    (ida y vuelta) o parándose al final. El servidor recalcula la posición exacta con el mismo modelo en cada clic.
+    (vaivén), en circuito o parándose al final. El servidor recalcula la posición exacta con el mismo modelo en cada clic.
     """
     _template = Template("""{% macro script(this, kwargs) %}
 (function () {
@@ -67,7 +67,8 @@ class Moviles(MacroElement):
     mk.addTo(grupo); return mk; });
   function punto(d, s) {
     var T = d.total;
-    if (d.ida_vuelta) { s = ((s % (2 * T)) + 2 * T) % (2 * T); if (s > T) { s = 2 * T - s; } }
+    if (d.modo === 'vaiven') { s = ((s % (2 * T)) + 2 * T) % (2 * T); if (s > T) { s = 2 * T - s; } }
+    else if (d.modo === 'circular') { s = ((s % T) + T) % T; }
     else { s = Math.min(Math.max(s, 0), T); }
     var c = d.cum, i = 1; while (i < c.length - 1 && c[i] < s) { i++; }
     var f = (s - c[i - 1]) / Math.max(1e-9, c[i] - c[i - 1]); var a = d.pts[i - 1], b = d.pts[i];
@@ -97,7 +98,7 @@ def datos_en_camino(sis, a):
         pts.append(list(g.punto(arco, t1)))
     if len(pts) < 2 or cum[-1] <= 0:
         return None
-    return {"pts": pts, "cum": cum, "total": cum[-1], "ida_vuelta": False, "s0": 0.0, "v": 1.0}
+    return {"pts": pts, "cum": cum, "total": cum[-1], "modo": "parar", "s0": 0.0, "v": 1.0}
 
 
 def mapa_base(sis, usar_tiles, dibujar_red):
@@ -221,8 +222,8 @@ with st.sidebar:
     if sis.region.get("ficticio"):
         st.warning("Escenario de demostración ficticio: las carreteras no son reales.")
     st.divider()
-    opciones_vel = {"Pausa": 0, "×60 (1 s = 1 min)": 60, "×300": 300, "×900": 900}
-    factor_mov = opciones_vel[st.select_slider("Velocidad del movimiento", list(opciones_vel), value="×300",
+    opciones_vel = {"Pausa": 0, "×30": 30, "×120": 120, "×300": 300, "×900": 900}
+    factor_mov = opciones_vel[st.select_slider("Velocidad del movimiento", list(opciones_vel), value="×120",
                                                help="Segundos simulados por segundo real. Las ambulancias en ronda y las "
                                                     "que van a una emergencia se mueven solas por las carreteras.")]
     trafico = st.slider("Factor de tráfico (×tiempo en todas las vías)", 1.0, 2.5, 1.0, 0.1,

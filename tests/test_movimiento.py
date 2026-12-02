@@ -21,6 +21,19 @@ def test_ronda_vaiven_y_longitud():
     assert r.punto(2 * r.total) == r.punto(0.0)                          # periodo: ida y vuelta
 
 
+def test_rondas_son_circuitos_cerrados_sin_repetir_carretera():
+    s = _sis()
+    assert len(s.rondas) >= 12
+    for ident, r in s.rondas.items():
+        assert r.circular
+        assert haversine_m(*r.punto(0.0), *r.punto(r.total)) < 1.0, ident               # el circuito se cierra
+        assert r.punto(r.total + 5000) == r.punto(5000)                                  # y se repite
+        tramos = [frozenset(((round(a[0], 5), round(a[1], 5)), (round(b[0], 5), round(b[1], 5))))
+                  for a, b in zip(r.pts, r.pts[1:])]
+        assert len(set(tramos)) / len(tramos) > 0.95, f"{ident} repite carretera"       # no hace ida y vuelta por lo mismo
+        assert r.v * 3.6 <= 60                                                          # ronda tranquila, no velocidad de emergencia
+
+
 def test_rondas_circulan_solo_por_la_red():
     s = _sis()
     assert len(s.rondas) >= 10
@@ -42,10 +55,16 @@ def test_avanzar_mueve_las_rondas_y_llegan_las_emergencias():
     em = s.despacho.crear_emergencia(40.0, -3.0)
     amb = s.flota.ambulancias[em.ambulancia_id]
     assert amb.estado == EN_CAMINO and amb.eta_s > 0
+    s.avanzar(1010.5, 300)
+    assert amb.id not in s.rondas                                         # al atender una emergencia deja su ronda
     s.avanzar(1011.0, 900)                                               # el factor vigente es el anterior (300)
     s.avanzar(1011.0 + amb.eta_s / 900 + 5, 900)                         # tiempo de sobra: debe haber llegado
     assert amb.estado == OCUPADA
     assert math.isclose(amb.snap_lat, em.snap_lat, abs_tol=1e-6)
+    s.despacho.finalizar(em.id)
+    pos = (amb.snap_lat, amb.snap_lon)
+    s.avanzar(1500.0, 300); s.avanzar(1600.0, 300)
+    assert (amb.snap_lat, amb.snap_lon) == pos and amb.estado == DISPONIBLE   # se queda donde terminó, no salta
 
 
 def test_pausa_no_avanza_el_reloj():
