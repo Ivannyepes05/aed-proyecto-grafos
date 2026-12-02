@@ -12,6 +12,8 @@ import os
 
 from .dispatch import Despacho
 from .flota import Flota
+from .models import DISPONIBLE
+from .movimiento import Ronda
 from .red import Red
 from .simulation import Simulacion
 
@@ -67,14 +69,40 @@ class Sistema:
             self.flota.registrar_base(b["id"], b["nombre"], b["lat"], b["lon"])
         for h in r.get("hospitales", []):
             self.flota.registrar_hospital(h["id"], h["nombre"], h["lat"], h["lon"])
+        self.rondas = {}
         for a in ambulancias:           # posición inicial propia de cada ambulancia, NO la de su base
-            self.flota.registrar_ambulancia(a["id"], a["base"], a["lat"], a["lon"], a.get("estado", "disponible"),
+            lat, lon = a["lat"], a["lon"]
+            if a.get("movimiento"):     # ambulancia en ronda: circula de ida y vuelta por la red entre varios puntos
+                m = a["movimiento"]
+                ronda = Ronda(self.red.g, m["puntos"], a.get("vel_kmh", 90.0), m.get("fase", 0.0))
+                self.rondas[a["id"]] = ronda
+                lat, lon = ronda.posicion(0.0)
+            self.flota.registrar_ambulancia(a["id"], a["base"], lat, lon, a.get("estado", "disponible"),
                                             a.get("vel_kmh", 60.0))
+        self._t_real, self._factor_t = None, 0.0
         self.despacho = Despacho(self.red, self.flota, umbral_acceso_m=r.get("umbral_acceso_m", 300.0))
         self.sim = Simulacion(self.red, self.flota, self.despacho)
         for a in ambulancias:
             if a.get("patrulla"):
                 self.sim.iniciar_patrulla(a["id"], a.get("radio_patrulla_m", 3000.0))
+
+    def avanzar(self, ahora_s, factor):
+        """Hace avanzar el reloj de simulación hasta el instante real `ahora_s`.
+
+        factor = segundos de simulación por segundo real (0 = en pausa). Se aplica el factor que estaba vigente
+        desde la última llamada. Las ambulancias EN CAMINO siguen su ruta (y llegan si les toca); las DISPONIBLES con
+        ronda se colocan donde les corresponde en su recorrido.
+        """
+        if self._t_real is not None and self._factor_t > 0:
+            dt = min(max(0.0, ahora_s - self._t_real) * self._factor_t, 12 * 3600.0)
+            if dt > 0:
+                self.sim.paso(dt)
+                self.despacho.asignar_pendientes()
+        self._t_real, self._factor_t = ahora_s, float(factor)
+        for ident, ronda in self.rondas.items():
+            a = self.flota.ambulancias[ident]
+            if a.estado == DISPONIBLE:
+                self.flota.colocar(a, *ronda.posicion(self.sim.reloj_s))
 
     def cambiar_flota(self, flota_id):
         """Carga otra flota sobre la misma red y los mismos lugares (no se vuelve a leer el grafo)."""

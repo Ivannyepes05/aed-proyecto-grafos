@@ -67,7 +67,7 @@ for fid in listar_flotas(esc):
             errores.append(f"flota {fid}: {a['id']} pertenece a la base inexistente '{a['base']}'")
         elif revisar(f"flota {fid} · ambulancia", a["id"], a["lat"], a["lon"]) is not None:
             b = bases[a["base"]]
-            if haversine_m(a["lat"], a["lon"], b["lat"], b["lon"]) < 300:
+            if not a.get("movimiento") and haversine_m(a["lat"], a["lon"], b["lat"], b["lon"]) < 300:   # las rondas se mueven
                 avisos.append(f"flota {fid}: {a['id']} está a menos de 300 m de su base: el proyecto exige posiciones independientes de la base")
     print(f"flota {fid:10}: {len(flota['ambulancias'])} ambulancias")
 

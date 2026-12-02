@@ -1,6 +1,6 @@
 {
-  "nombre": "Flota estándar (3 en bases + 5 en la calle)",
-  "descripcion": "Ambulancias fijas: 3 estacionadas en sus bases y 5 en la calle, en pueblos y ciudades distintos. Posiciones aproximadas.",
+  "nombre": "Flota estándar (3 en bases, 5 en la calle, 12 en ronda)",
+  "descripcion": "3 ambulancias estacionadas en sus bases, 5 fijas en la calle (pueblos y ciudades distintos) y 12 en movimiento, circulando de ida y vuelta por las carreteras. Posiciones aproximadas.",
   "ambulancias": [
     {
       "id": "A01",
@@ -65,6 +65,258 @@
       "lat": 37.6712,
       "lon": -1.7017,
       "vel_kmh": 90
+    },
+    {
+      "id": "A09",
+      "base": "B1",
+      "ubicacion": "En ronda: Madrid ↔ Zaragoza",
+      "lat": 40.4168,
+      "lon": -3.7038,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            40.4168,
+            -3.7038
+          ],
+          [
+            41.6488,
+            -0.8891
+          ]
+        ],
+        "fase": 0.0
+      }
+    },
+    {
+      "id": "A10",
+      "base": "B4",
+      "ubicacion": "En ronda: Valencia ↔ Cuenca",
+      "lat": 39.4699,
+      "lon": -0.3763,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            39.4699,
+            -0.3763
+          ],
+          [
+            40.0704,
+            -2.1374
+          ]
+        ],
+        "fase": 0.35
+      }
+    },
+    {
+      "id": "A11",
+      "base": "B3",
+      "ubicacion": "En ronda: Sevilla ↔ Córdoba",
+      "lat": 37.3891,
+      "lon": -5.9845,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            37.3891,
+            -5.9845
+          ],
+          [
+            37.8882,
+            -4.7794
+          ]
+        ],
+        "fase": 0.1
+      }
+    },
+    {
+      "id": "A12",
+      "base": "B1",
+      "ubicacion": "En ronda: Valladolid ↔ Burgos",
+      "lat": 41.6523,
+      "lon": -4.7245,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            41.6523,
+            -4.7245
+          ],
+          [
+            42.3439,
+            -3.6969
+          ]
+        ],
+        "fase": 0.6
+      }
+    },
+    {
+      "id": "A13",
+      "base": "B2",
+      "ubicacion": "En ronda: Barcelona ↔ Castellón",
+      "lat": 41.3874,
+      "lon": 2.1686,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            41.3874,
+            2.1686
+          ],
+          [
+            39.9864,
+            -0.0513
+          ]
+        ],
+        "fase": 0.25
+      }
+    },
+    {
+      "id": "A14",
+      "base": "B5",
+      "ubicacion": "En ronda: Bilbao ↔ San Sebastián",
+      "lat": 43.263,
+      "lon": -2.935,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            43.263,
+            -2.935
+          ],
+          [
+            43.3183,
+            -1.9812
+          ]
+        ],
+        "fase": 0.8
+      }
+    },
+    {
+      "id": "A15",
+      "base": "B3",
+      "ubicacion": "En ronda: Málaga ↔ Granada",
+      "lat": 36.7213,
+      "lon": -4.4214,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            36.7213,
+            -4.4214
+          ],
+          [
+            37.1773,
+            -3.5986
+          ]
+        ],
+        "fase": 0.45
+      }
+    },
+    {
+      "id": "A16",
+      "base": "B3",
+      "ubicacion": "En ronda: Badajoz ↔ Cáceres",
+      "lat": 38.8794,
+      "lon": -6.9707,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            38.8794,
+            -6.9707
+          ],
+          [
+            39.4753,
+            -6.3724
+          ]
+        ],
+        "fase": 0.15
+      }
+    },
+    {
+      "id": "A17",
+      "base": "B7",
+      "ubicacion": "En ronda: Murcia ↔ Alicante",
+      "lat": 37.9922,
+      "lon": -1.1307,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            37.9922,
+            -1.1307
+          ],
+          [
+            38.3452,
+            -0.481
+          ]
+        ],
+        "fase": 0.7
+      }
+    },
+    {
+      "id": "A18",
+      "base": "B8",
+      "ubicacion": "En ronda: Oviedo ↔ León",
+      "lat": 43.3614,
+      "lon": -5.8494,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            43.3614,
+            -5.8494
+          ],
+          [
+            42.5987,
+            -5.5671
+          ]
+        ],
+        "fase": 0.3
+      }
+    },
+    {
+      "id": "A19",
+      "base": "B8",
+      "ubicacion": "En ronda: A Coruña ↔ Vigo",
+      "lat": 43.3623,
+      "lon": -8.4115,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            43.3623,
+            -8.4115
+          ],
+          [
+            42.2406,
+            -8.7207
+          ]
+        ],
+        "fase": 0.55
+      }
+    },
+    {
+      "id": "A20",
+      "base": "B7",
+      "ubicacion": "En ronda: Albacete ↔ Murcia",
+      "lat": 38.9943,
+      "lon": -1.8585,
+      "vel_kmh": 90,
+      "movimiento": {
+        "puntos": [
+          [
+            38.9943,
+            -1.8585
+          ],
+          [
+            37.9922,
+            -1.1307
+          ]
+        ],
+        "fase": 0.9
+      }
     }
   ]
 }

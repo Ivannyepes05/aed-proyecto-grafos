@@ -116,8 +116,82 @@ CORREDORES = [
     (1, ["Huelva", "Badajoz"]), (1, ["Badajoz", "Zafra"]),
     (1, ["Córdoba", "Jaén"]), (1, ["Sevilla", "Córdoba"]),
 ]
+
+# --------------------------------------------------------------------------- ampliación: más pueblos y carreteras
+L.update({
+    "Manresa": (41.7250, 1.8260), "Vic": (41.9301, 2.2549), "Reus": (41.1561, 1.1069), "Berga": (42.1010, 1.8450),
+    "Balaguer": (41.7904, 0.8119), "Alcañiz": (41.0510, -0.1330), "Caspe": (41.2330, -0.0390),
+    "Calamocha": (40.9170, -1.2970), "Jaca": (42.5700, -0.5500), "Ejea de los Caballeros": (42.1270, -1.1380),
+    "Estella": (42.6710, -2.0310), "Haro": (42.5750, -2.8450), "Arnedo": (42.2270, -2.1010), "Irún": (43.3390, -1.7890),
+    "Eibar": (43.1840, -2.4720), "Durango": (43.1710, -2.6340), "Béjar": (40.3860, -5.7560),
+    "Ciudad Rodrigo": (40.5990, -6.5350), "Toro": (41.5250, -5.3930), "Medina de Rioseco": (41.8830, -5.0430),
+    "Villarcayo": (42.9300, -3.5800), "Lerma": (42.0270, -3.7640), "Salas de los Infantes": (42.0200, -3.2800),
+    "Almazán": (41.4870, -2.5340), "Cervera de Pisuerga": (42.8680, -4.5040), "Guardo": (42.7900, -4.8450),
+    "Riaza": (41.2610, -3.4800), "Alcalá de Henares": (40.4820, -3.3640), "Navalcarnero": (40.2890, -4.0130),
+    "Arganda": (40.3010, -3.4390), "Sigüenza": (41.0670, -2.6420), "Molina de Aragón": (40.8440, -1.8870),
+    "Alcázar de San Juan": (39.3900, -3.2080), "Puertollano": (38.6870, -4.1070), "Almadén": (38.7740, -4.8420),
+    "Villarrobledo": (39.2670, -2.6000), "Tomelloso": (39.1560, -3.0210), "Manzanares": (38.9990, -3.3690),
+    "Consuegra": (39.4600, -3.6070), "Almagro": (38.8890, -3.7100), "Alcaraz": (38.6670, -2.4850),
+    "Motilla del Palancar": (39.5660, -1.9020), "Don Benito": (38.9570, -5.8620),
+    "Villanueva de la Serena": (38.9730, -5.8000), "Llerena": (38.2410, -6.0150), "Almendralejo": (38.6830, -6.4070),
+    "Trujillo": (39.4590, -5.8800), "Coria": (39.9870, -6.5370), "Aracena": (37.8930, -6.5650),
+    "Utrera": (37.1820, -5.7810), "Osuna": (37.2380, -5.1020), "Carmona": (37.4710, -5.6460),
+    "Sanlúcar": (36.7780, -6.3530), "Ronda": (36.7420, -5.1670), "Estepona": (36.4270, -5.1460),
+    "Motril": (36.7500, -3.5180), "Loja": (37.1700, -4.1500), "Baeza": (37.9970, -3.4710), "Úbeda": (38.0130, -3.3700),
+    "Linares": (38.0950, -3.6360), "Martos": (37.7210, -3.9730), "Montilla": (37.5870, -4.6390),
+    "Puente Genil": (37.3880, -4.7690), "Pozoblanco": (38.3790, -4.8470), "Vera": (37.2440, -1.8650),
+    "El Ejido": (36.7760, -2.8150), "Adra": (36.7490, -3.0220), "Cartagena": (37.6257, -0.9966),
+    "Yecla": (38.6130, -1.1150), "Jumilla": (38.4730, -1.3250), "Caravaca": (38.1060, -1.8610),
+    "Águilas": (37.4060, -1.5830), "Torrevieja": (37.9780, -0.6830), "Orihuela": (38.0850, -0.9440),
+    "Benidorm": (38.5380, -0.1310), "Dénia": (38.8410, 0.1050), "Alcoy": (38.7050, -0.4740),
+    "Xàtiva": (38.9900, -0.5200), "Vinaròs": (40.4700, 0.4750), "Morella": (40.6190, -0.1000),
+    "Segorbe": (39.8530, -0.4890), "Pontevedra": (42.4310, -8.6440), "Ferrol": (43.4830, -8.2330),
+    "Monforte de Lemos": (42.5230, -7.5140), "Ribadeo": (43.5330, -7.0400), "Avilés": (43.5560, -5.9220),
+    "Cangas de Onís": (43.3510, -5.1290), "Laredo": (43.4100, -3.4160), "Reinosa": (43.0020, -4.1360),
+})
+GRANDES |= {"Cartagena", "Pontevedra", "Ferrol", "Reus", "Alcalá de Henares", "Avilés", "Orihuela", "Benidorm"}
+CORREDORES += [
+    (1, ["Madrid", "Alcalá de Henares", "Guadalajara"]), (2, ["Madrid", "Navalcarnero", "Talavera"]),
+    (2, ["Madrid", "Arganda", "Tarancón"]), (2, ["Guadalajara", "Sigüenza", "Calatayud"]),
+    (2, ["Sigüenza", "Molina de Aragón", "Teruel"]), (2, ["Madridejos", "Consuegra", "Toledo"]),
+    (2, ["Madridejos", "Alcázar de San Juan", "Manzanares", "Valdepeñas"]),
+    (2, ["Alcázar de San Juan", "Tomelloso", "Villarrobledo", "Albacete"]), (2, ["Alcázar de San Juan", "Mota del Cuervo"]),
+    (2, ["Ciudad Real", "Puertollano", "Pozoblanco", "Córdoba"]), (2, ["Ciudad Real", "Almagro", "Manzanares"]),
+    (2, ["Puertollano", "Almadén"]), (2, ["Cuenca", "Motilla del Palancar", "Albacete"]),
+    (2, ["Motilla del Palancar", "Requena"]), (2, ["Segovia", "Riaza"]), (2, ["Riaza", "Aranda de Duero"]),
+    (2, ["Barcelona", "Manresa", "Berga"]), (2, ["Manresa", "Igualada"]), (2, ["Barcelona", "Vic", "Girona"]),
+    (2, ["Tarragona", "Reus", "Lleida"]), (2, ["Lleida", "Balaguer"]), (2, ["Zaragoza", "Caspe", "Alcañiz"]),
+    (2, ["Alcañiz", "Teruel"]), (2, ["Calatayud", "Calamocha", "Teruel"]), (2, ["Huesca", "Jaca"]),
+    (2, ["Tudela", "Ejea de los Caballeros"]), (2, ["Ejea de los Caballeros", "Huesca"]),
+    (2, ["Pamplona", "Estella", "Logroño"]), (2, ["Haro", "Logroño"]), (2, ["Haro", "Miranda de Ebro"]),
+    (2, ["Logroño", "Arnedo", "Calahorra"]), (2, ["San Sebastián", "Irún"]), (2, ["Bilbao", "Durango", "Eibar", "Tolosa"]),
+    (2, ["Salamanca", "Béjar", "Plasencia"]), (2, ["Salamanca", "Ciudad Rodrigo"]), (2, ["Zamora", "Toro", "Tordesillas"]),
+    (2, ["Valladolid", "Medina de Rioseco", "Benavente"]), (2, ["Burgos", "Lerma", "Aranda de Duero"]),
+    (2, ["Burgos", "Villarcayo", "Bilbao"]), (2, ["Burgos", "Salas de los Infantes", "Soria"]),
+    (2, ["Soria", "Almazán", "Burgo de Osma"]), (2, ["Cervera de Pisuerga", "Aguilar de Campoo"]),
+    (2, ["Palencia", "Guardo", "Cervera de Pisuerga"]),
+    (2, ["Mérida", "Don Benito", "Villanueva de la Serena"]), (2, ["Villanueva de la Serena", "Llerena", "Sevilla"]),
+    (2, ["Cáceres", "Trujillo", "Navalmoral"]), (2, ["Mérida", "Almendralejo", "Zafra"]), (2, ["Cáceres", "Coria", "Plasencia"]),
+    (2, ["Huelva", "Aracena"]), (2, ["Sevilla", "Carmona", "Écija"]), (2, ["Sevilla", "Utrera", "Jerez"]),
+    (2, ["Utrera", "Osuna", "Antequera"]), (2, ["Jerez", "Sanlúcar"]), (2, ["Ronda", "Antequera"]),
+    (2, ["Ronda", "Algeciras"]), (2, ["Marbella", "Estepona", "Algeciras"]), (2, ["Granada", "Loja", "Antequera"]),
+    (2, ["Granada", "Motril"]), (2, ["Motril", "Adra", "El Ejido", "Almería"]), (2, ["Jaén", "Martos", "Lucena"]),
+    (2, ["Jaén", "Baeza", "Úbeda"]), (2, ["Linares", "Bailén"]), (2, ["Linares", "Úbeda"]),
+    (2, ["Córdoba", "Montilla", "Lucena"]), (2, ["Córdoba", "Puente Genil", "Antequera"]),
+    (2, ["Huércal-Overa", "Vera"]), (2, ["Vera", "Almería"]),
+    (1, ["Murcia", "Cartagena"]), (2, ["Cartagena", "Águilas", "Lorca"]), (1, ["Murcia", "Orihuela", "Torrevieja"]),
+    (2, ["Orihuela", "Elche"]), (2, ["Murcia", "Caravaca"]), (2, ["Cieza", "Jumilla", "Yecla", "Villena"]),
+    (2, ["Alicante", "Benidorm", "Dénia"]), (2, ["Dénia", "Gandía"]), (2, ["Alcoy", "Xàtiva"]), (2, ["Alcoy", "Alicante"]),
+    (2, ["Alcoy", "Villena"]), (2, ["Xàtiva", "Valencia"]), (2, ["Xàtiva", "Almansa"]), (2, ["Castellón", "Morella"]),
+    (2, ["Morella", "Alcañiz"]), (2, ["Segorbe", "Teruel"]), (2, ["Segorbe", "Sagunto"]), (2, ["Tortosa", "Vinaròs", "Castellón"]),
+    (1, ["Vigo", "Pontevedra", "Santiago"]), (1, ["A Coruña", "Ferrol"]), (2, ["Ferrol", "Lugo"]), (2, ["Ribadeo", "Lugo"]),
+    (2, ["Ribadeo", "Avilés"]), (2, ["Avilés", "Gijón"]), (2, ["Avilés", "Oviedo"]), (2, ["Oviedo", "Cangas de Onís"]),
+    (2, ["Cangas de Onís", "Llanes"]), (2, ["Monforte de Lemos", "Lugo"]), (2, ["Monforte de Lemos", "Ourense"]),
+    (2, ["Laredo", "Santander"]), (2, ["Laredo", "Castro Urdiales"]), (2, ["Reinosa", "Torrelavega"]),
+    (2, ["Reinosa", "Aguilar de Campoo"]), (2, ["Albacete", "Alcaraz", "Hellín"]),
+]
 KMH = {0: 100, 1: 90, 2: 80, 3: 50, 4: 40}
-PASO_KM = 6.0   # separación aproximada entre vértices intermedios de una carretera
+PASO_KM = 8.0   # separación aproximada entre vértices intermedios de una carretera
 
 
 def hav(a, b):
@@ -227,15 +301,29 @@ def main():
     with open(os.path.join(raiz, "region.json"), "w", encoding="utf-8") as f:
         json.dump(region, f, ensure_ascii=False, indent=2)
 
-    # flota: 3 ambulancias en sus bases y 5 en la calle, en pueblos y ciudades distintos (todas fijas)
+    # flota: 3 ambulancias en sus bases y 5 en la calle (fijas) + 12 en ronda por las carreteras (en movimiento)
     en_base = [("A01", "B1", "Madrid"), ("A02", "B2", "Barcelona"), ("A03", "B3", "Sevilla")]
     en_calle = [("A04", "B1", "Valdepeñas"), ("A05", "B6", "Calatayud"), ("A06", "B1", "Medina del Campo"),
                 ("A07", "B3", "Antequera"), ("A08", "B7", "Lorca")]
+    rondas = [("A09", ["Madrid", "Zaragoza"], 0.00), ("A10", ["Valencia", "Cuenca"], 0.35),
+              ("A11", ["Sevilla", "Córdoba"], 0.10), ("A12", ["Valladolid", "Burgos"], 0.60),
+              ("A13", ["Barcelona", "Castellón"], 0.25), ("A14", ["Bilbao", "San Sebastián"], 0.80),
+              ("A15", ["Málaga", "Granada"], 0.45), ("A16", ["Badajoz", "Cáceres"], 0.15),
+              ("A17", ["Murcia", "Alicante"], 0.70), ("A18", ["Oviedo", "León"], 0.30),
+              ("A19", ["A Coruña", "Vigo"], 0.55), ("A20", ["Albacete", "Murcia"], 0.90)]
+
+    def base_cercana(n):
+        return min(bases, key=lambda b: hav(L[b[1]], L[n]))[0]
+
     amb = [{"id": i, "base": b, "ubicacion": f"En la base de {n}", **p(n), "vel_kmh": 90} for i, b, n in en_base]
     amb += [{"id": i, "base": b, "ubicacion": f"En la calle, en {n}", **p(n), "vel_kmh": 90} for i, b, n in en_calle]
-    flota = {"nombre": "Flota estándar (3 en bases + 5 en la calle)",
-             "descripcion": "Ambulancias fijas: 3 estacionadas en sus bases y 5 en la calle, en pueblos y ciudades distintos. "
-                            "Posiciones aproximadas.",
+    for i, lugares, fase in rondas:
+        amb.append({"id": i, "base": base_cercana(lugares[0]), "ubicacion": f"En ronda: {' ↔ '.join(lugares)}",
+                    **p(lugares[0]), "vel_kmh": 90,
+                    "movimiento": {"puntos": [[round(L[n][0], 5), round(L[n][1], 5)] for n in lugares], "fase": fase}})
+    flota = {"nombre": "Flota estándar (3 en bases, 5 en la calle, 12 en ronda)",
+             "descripcion": "3 ambulancias estacionadas en sus bases, 5 fijas en la calle (pueblos y ciudades distintos) y 12 "
+                            "en movimiento, circulando de ida y vuelta por las carreteras. Posiciones aproximadas.",
              "ambulancias": amb}
     with open(os.path.join(raiz, "flotas", "estandar.json"), "w", encoding="utf-8") as f:
         json.dump(flota, f, ensure_ascii=False, indent=2)

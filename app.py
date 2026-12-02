@@ -3,11 +3,17 @@
 Ejecutar:  streamlit run app.py
 La interfaz solo presenta datos: toda la teoría de grafos está en core/ y engine/ (ver docs/dijkstra.md).
 """
+import copy
+import json
+import math
 import random
+import time
 from collections import defaultdict
 
 import folium
 import streamlit as st
+from branca.element import MacroElement
+from jinja2 import Template
 from streamlit_folium import st_folium
 
 from core.models import (DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO, PENDIENTE, ASIGNADA, ATENDIENDO, FINALIZADA)
@@ -44,6 +50,56 @@ def minutos(s):
 
 
 # ------------------------------------------------------------------ mapa
+class Moviles(MacroElement):
+    """Anima marcadores en el NAVEGADOR (JavaScript) entre dos interacciones: no hace falta recargar la página.
+
+    Cada marcador sigue una polilínea con la distancia (o el tiempo) acumulada `cum`: en s0 + v·t, con rebote
+    (ida y vuelta) o parándose al final. El servidor recalcula la posición exacta con el mismo modelo en cada clic.
+    """
+    _template = Template("""{% macro script(this, kwargs) %}
+(function () {
+  var grupo = {{ this._parent.get_name() }};
+  if (window.__timerAmb) { clearInterval(window.__timerAmb); }
+  var datos = {{ this.datos }}; var ahora0 = Date.now();
+  var marcas = datos.map(function (d) {
+    var mk = L.circleMarker(d.pts[0], {radius: d.radio, color: d.borde, weight: 3, fillColor: d.color, fillOpacity: 1})
+              .bindTooltip(d.tip);
+    mk.addTo(grupo); return mk; });
+  function punto(d, s) {
+    var T = d.total;
+    if (d.ida_vuelta) { s = ((s % (2 * T)) + 2 * T) % (2 * T); if (s > T) { s = 2 * T - s; } }
+    else { s = Math.min(Math.max(s, 0), T); }
+    var c = d.cum, i = 1; while (i < c.length - 1 && c[i] < s) { i++; }
+    var f = (s - c[i - 1]) / Math.max(1e-9, c[i] - c[i - 1]); var a = d.pts[i - 1], b = d.pts[i];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+  function paso() { var dt = (Date.now() - ahora0) / 1000;
+    datos.forEach(function (d, k) { marcas[k].setLatLng(punto(d, d.s0 + d.v * dt)); }); }
+  paso(); window.__timerAmb = setInterval(paso, 100);
+})();
+{% endmacro %}""")
+
+    def __init__(self, datos):
+        super().__init__()
+        self._name = "Moviles"
+        self.datos = json.dumps(datos)
+
+
+def datos_en_camino(sis, a):
+    """Ruta restante de una ambulancia EN CAMINO con el tiempo (s de modelo) acumulado en cada vértice."""
+    g, red = sis.red.g, sis.red
+    pts, cum = [[a.snap_lat, a.snap_lon]], [0.0]
+    for i in range(a.seg_i, len(a.segs)):
+        arco, t0, t1 = a.segs[i]
+        w = red.peso(arco)
+        if w == math.inf:
+            return None
+        cum.append(cum[-1] + abs(t1 - (a.t if i == a.seg_i else t0)) * w)
+        pts.append(list(g.punto(arco, t1)))
+    if len(pts) < 2 or cum[-1] <= 0:
+        return None
+    return {"pts": pts, "cum": cum, "total": cum[-1], "ida_vuelta": False, "s0": 0.0, "v": 1.0}
+
+
 def mapa_base(sis, usar_tiles, dibujar_red):
     """Capa estática: bases, hospitales y (opcional) red viaria. Con mapa de Internet no hace falta dibujar las calles."""
     r, g = sis.region, sis.red.g
@@ -71,7 +127,7 @@ def mapa_base(sis, usar_tiles, dibujar_red):
     return m
 
 
-def capa_dinamica(sis, sel_amb, punto, preview):
+def capa_dinamica(sis, sel_amb, punto, preview, factor_mov):
     fg = folium.FeatureGroup(name="dinamico")
     d, f, g = sis.despacho, sis.flota, sis.red.g
     for a in sorted(sis.red.bloqueado):
@@ -96,12 +152,28 @@ def capa_dinamica(sis, sel_amb, punto, preview):
         if mejor:
             folium.PolyLine(mejor["ruta"], color="#6a1b9a", weight=4, dash_array="8", opacity=.9,
                             tooltip=f"Vista previa: {mejor['id']} ({minutos(mejor['eta_s'])} min)").add_to(fg)
+    animadas = []
     for a in f.ambulancias.values():
         sel = a.id == sel_amb
+        tip = (f"{a.id} · {ETIQUETA[a.estado]} · base {a.base_id}"
+               + (f" · ETA {minutos(a.eta_s)} min" if a.eta_s is not None else ""))
+        datos = None
+        if a.estado == DISPONIBLE and a.id in sis.rondas:
+            datos = sis.rondas[a.id].datos_js(a.id, sis.sim.reloj_s)
+            datos["v"] *= factor_mov                                  # metros por segundo REAL
+            tip += " · en ronda"
+        elif a.estado == EN_CAMINO and a.segs:
+            datos = datos_en_camino(sis, a)
+            if datos:
+                datos["v"] = factor_mov                               # segundos de modelo por segundo real
+        if datos:
+            datos.update(color=COLOR[a.estado], borde="#ffeb3b" if sel else "#ffffff", radio=9 if sel else 7, tip=tip)
+            animadas.append(datos)
+            continue
         folium.CircleMarker([a.snap_lat, a.snap_lon], radius=9 if sel else 7, color="#ffeb3b" if sel else "#ffffff",
-                            weight=3, fill=True, fill_color=COLOR[a.estado], fill_opacity=1,
-                            tooltip=(f"{a.id} · {ETIQUETA[a.estado]} · base {a.base_id}"
-                                     + (f" · ETA {minutos(a.eta_s)} min" if a.eta_s is not None else ""))).add_to(fg)
+                            weight=3, fill=True, fill_color=COLOR[a.estado], fill_opacity=1, tooltip=tip).add_to(fg)
+    if animadas:
+        Moviles(animadas).add_to(fg)
     if punto:
         folium.CircleMarker(list(punto), radius=6, color="#6a1b9a", weight=3, fill=True, fill_color="#ffffff",
                             fill_opacity=1, tooltip="Punto seleccionado").add_to(fg)
@@ -149,6 +221,10 @@ with st.sidebar:
     if sis.region.get("ficticio"):
         st.warning("Escenario de demostración ficticio: las carreteras no son reales.")
     st.divider()
+    opciones_vel = {"Pausa": 0, "×60 (1 s = 1 min)": 60, "×300": 300, "×900": 900}
+    factor_mov = opciones_vel[st.select_slider("Velocidad del movimiento", list(opciones_vel), value="×300",
+                                               help="Segundos simulados por segundo real. Las ambulancias en ronda y las "
+                                                    "que van a una emergencia se mueven solas por las carreteras.")]
     trafico = st.slider("Factor de tráfico (×tiempo en todas las vías)", 1.0, 2.5, 1.0, 0.1,
                         help="Estimación: no hay tráfico en tiempo real. Multiplica los tiempos de todas las vías.")
     if abs(trafico - sis.red.factor[0]) > 1e-9:
@@ -167,18 +243,19 @@ with st.sidebar:
         st.rerun()
     st.divider()
     st.markdown("**Leyenda**")
-    st.caption("Ambulancias (fijas en su posición): verde disponible, naranja en camino, azul ocupada, gris fuera de servicio. "
+    st.caption("Ambulancias: verde disponible, naranja en camino, azul ocupada, gris fuera de servicio. "
                "Rojo: emergencia. Círculo negro: base. Círculo blanco con borde rojo: hospital. Morado: punto elegido.")
 
 clave_mapa = (carpeta, usar_tiles, dibujar_todo, forzar_py)
-if st.session_state.get("clave_mapa") != clave_mapa:
+if st.session_state.get("clave_mapa") != clave_mapa or "mapa_base" not in st.session_state:
+    st.session_state.mapa_base = mapa_base(sis, usar_tiles, dibujar_todo)
     st.session_state.clave_mapa = clave_mapa
-    st.session_state.vista = {"center": sis.region.get("centro", CENTRO_MURCIA), "zoom": sis.region.get("zoom", 11)}
 
 st.title("Despacho de ambulancias 112")
-st.caption("Haz clic en el mapa para elegir el punto de la emergencia. Las ambulancias están fijas: se calcula con Dijkstra el "
-           "tiempo de llegada de cada una desde su posición y se envía la más rápida.")
+st.caption("Haz clic en el mapa para elegir el punto de la emergencia. Se calcula con Dijkstra el tiempo de llegada de cada "
+           "ambulancia desde su posición actual (en ronda, fija o en la base) y se envía la más rápida.")
 
+sis.avanzar(time.time(), factor_mov)            # el reloj de simulación avanza hasta "ahora"
 d, f = sis.despacho, sis.flota
 amb_ids = list(f.ambulancias)
 sel_amb = st.session_state.get("amb_sel", amb_ids[0])
@@ -187,16 +264,10 @@ preview = d.ranking(*punto) if punto else None
 
 col_mapa, col_panel = st.columns([3, 2], gap="medium")
 with col_mapa:
-    vista = st.session_state.vista
-    mapa = mapa_base(sis, usar_tiles, dibujar_todo)
-    capa_dinamica(sis, sel_amb, punto, preview).add_to(mapa)
-    ret = st_folium(mapa, center=vista["center"], zoom=vista["zoom"], key="mapa", height=640, use_container_width=True,
-                    returned_objects=["last_clicked", "center", "zoom"])
-    ret = ret or {}
-    if ret.get("zoom"):                                  # recordar la vista para que el mapa no salte tras cada clic
-        c = ret.get("center") or {}
-        if "lat" in c:
-            st.session_state.vista = {"center": [c["lat"], c["lng"]], "zoom": ret["zoom"]}
+    # El mapa base no cambia entre ejecuciones (la vista/zoom del usuario se conserva); lo que cambia va en una capa aparte.
+    capa = capa_dinamica(sis, sel_amb, punto, preview, factor_mov)
+    ret = st_folium(copy.deepcopy(st.session_state.mapa_base), feature_group_to_add=capa, key="mapa", height=640,
+                    use_container_width=True, returned_objects=["last_clicked"]) or {}
     click = ret.get("last_clicked")
     if click and click != st.session_state.get("ultimo_click"):
         st.session_state.ultimo_click = click

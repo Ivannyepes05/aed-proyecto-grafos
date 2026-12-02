@@ -21,6 +21,11 @@
       "lon": -1.8585
     },
     {
+      "nombre": "Alcalá de Henares",
+      "lat": 40.482,
+      "lon": -3.364
+    },
+    {
       "nombre": "Alicante",
       "lat": 38.3452,
       "lon": -0.481
@@ -36,6 +41,11 @@
       "lon": -4.5612
     },
     {
+      "nombre": "Avilés",
+      "lat": 43.556,
+      "lon": -5.922
+    },
+    {
       "nombre": "Badajoz",
       "lat": 38.8794,
       "lon": -6.9707
@@ -44,6 +54,11 @@
       "nombre": "Barcelona",
       "lat": 41.3874,
       "lon": 2.1686
+    },
+    {
+      "nombre": "Benidorm",
+      "lat": 38.538,
+      "lon": -0.131
     },
     {
       "nombre": "Bilbao",
@@ -59,6 +74,11 @@
       "nombre": "Calatayud",
       "lat": 41.3533,
       "lon": -1.6436
+    },
+    {
+      "nombre": "Cartagena",
+      "lat": 37.6257,
+      "lon": -0.9966
     },
     {
       "nombre": "Castellón",
@@ -89,6 +109,11 @@
       "nombre": "Elche",
       "lat": 38.2699,
       "lon": -0.6981
+    },
+    {
+      "nombre": "Ferrol",
+      "lat": 43.483,
+      "lon": -8.233
     },
     {
       "nombre": "Gijón",
@@ -166,6 +191,11 @@
       "lon": -6.3437
     },
     {
+      "nombre": "Orihuela",
+      "lat": 38.085,
+      "lon": -0.944
+    },
+    {
       "nombre": "Ourense",
       "lat": 42.3358,
       "lon": -7.8639
@@ -184,6 +214,16 @@
       "nombre": "Pamplona",
       "lat": 42.8125,
       "lon": -1.6458
+    },
+    {
+      "nombre": "Pontevedra",
+      "lat": 42.431,
+      "lon": -8.644
+    },
+    {
+      "nombre": "Reus",
+      "lat": 41.1561,
+      "lon": 1.1069
     },
     {
       "nombre": "Salamanca",
