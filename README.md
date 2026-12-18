@@ -4,7 +4,7 @@ Proyecto didáctico: descarga la red de carreteras de Murcia, la guarda en un fi
 
 La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un nodo de OpenStreetMap); cada arco representa un tramo de vía con un sentido de circulación y su peso es el tiempo estimado de recorrido en segundos (`longitud / velocidad`). La clase `Grafo` guarda los arcos en listas de adyacencia. Una ambulancia puede estar a mitad de una calle, así que su posición es un par `(arco, t)` con `t` entre 0 y 1. Un único Dijkstra sobre el grafo invertido, lanzado desde la emergencia, da el tiempo de llegada de todas las ambulancias a la vez (ver [`docs/dijkstra.md`](docs/dijkstra.md)).
 
-> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirven para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las bases y las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
+> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirve para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las bases y las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
 
 ## Requisitos
 
