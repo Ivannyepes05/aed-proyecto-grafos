@@ -34,6 +34,7 @@ using namespace std;
 
 static const double INF = numeric_limits<double>::infinity();
 static const int NCLASES = 6;
+static const double PI = 3.14159265358979323846;   // PI no es estandar (falla con -std=c++17 en MinGW)
 
 struct Arco { int u, v; double len, kmh; int clase; };
 
@@ -93,7 +94,7 @@ struct Grafo {
 struct Snap { int arco; double t, lat, lon, dist; };
 
 Snap snap(const Grafo& g, double lat, double lon) {
-    const double kLat = 110574.0, kLon = 111320.0 * cos(lat * M_PI / 180.0);
+    const double kLat = 110574.0, kLon = 111320.0 * cos(lat * PI / 180.0);
     Snap best{-1, 0, 0, 0, INF};
     for (size_t i = 0; i < g.arcos.size(); i++) {
         const Arco& a = g.arcos[i];

@@ -52,7 +52,7 @@ pair<double, double> coord(const Grafo& g, Posicion p) {
 }
 
 double haversine(double la1, double lo1, double la2, double lo2) {
-    const double R = 6371000.0, k = M_PI / 180;
+    const double R = 6371000.0, k = PI / 180;
     double dp = (la2 - la1) * k, dl = (lo2 - lo1) * k;
     double a = sin(dp / 2) * sin(dp / 2) + cos(la1 * k) * cos(la2 * k) * sin(dl / 2) * sin(dl / 2);
     return 2 * R * asin(sqrt(a));
