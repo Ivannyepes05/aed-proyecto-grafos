@@ -81,12 +81,12 @@ Si algo se ve mal, decidme qué y lo arreglo.
 
 ## Paso 5 · Ejecutar los experimentos con datos reales (30 min + espera)
 ```
-make experimentos ESCENARIO=murcia N=2000
+make ejecutar ESCENARIO=murcia N=2000
 ```
 Genera en `resultados/`: `e1…e4_*.csv`, `experimentos.txt` y las gráficas `e1…e4_*.png`. Si va muy lento con la red real, bajad `N` (p. ej. 500) y decidlo en la memoria.
 - [ ] Repetid con otra semilla (`SEMILLA=2`) y comprobad que las **conclusiones** no cambian (estabilidad).
 - [ ] Repetid la misma orden y comprobad que los CSV E2–E4 salen **idénticos** (reproducibilidad).
-- [ ] Opcional que sube nota: **segundo dataset** (otra ciudad) con `descargar_osm.py otra --bbox …` y `make experimentos ESCENARIO=otra`, para comparar el mismo algoritmo en distintos datos (el PDF lo valora expresamente).
+- [ ] Opcional que sube nota: **segundo dataset** (otra ciudad) con `descargar_osm.py otra --bbox …` y `make ejecutar ESCENARIO=otra`, para comparar el mismo algoritmo en distintos datos (el PDF lo valora expresamente).
 
 ⚠️ Los números de la demo ficticia **no valen**: no los copiéis a la memoria.
 
@@ -146,7 +146,7 @@ Seguid `docs/GUIA_GITHUB.md`: subir el repositorio con el dataset real y los res
 - [ ] 27 tests pasan y `verificar_datos.py murcia` da 0 errores
 - [ ] Resultados finales generados con datos reales y subidos
 - [ ] Memoria PDF con conclusiones propias, **IA documentada** y aportaciones claras
-- [ ] Repositorio probado desde cero (`git clone` + `make experimentos`)
+- [ ] Repositorio probado desde cero (`git clone` + `make ejecutar`)
 - [ ] Entregado en el Aula Virtual antes del 22 de diciembre
 
 ## Cómo pedirme ayuda

@@ -10,7 +10,7 @@ Objetivo: que vosotros dos podáis **explicar y defender** cada parte (el PDF ex
 | T3.1 Descargar y preprocesar | `scripts/descargar_osm.py`, `scripts/generar_demo.py` | Descarga real **sin probar** (sin Internet aquí) |
 | T3.2 Algoritmos en **C++** | `engine/motor.hpp` (Dijkstra, snap), `engine/experimentos.cpp` | Hecho y probado |
 | T3.3 Visualizar y analizar | `app.py` (mapa), `scripts/graficas_experimentos.py` | Hecho; el **análisis** lo escribís vosotros |
-| T4 Experimentar y concluir | `make experimentos` → E1…E4 | Ejecutable; **conclusiones con datos reales: vuestras** |
+| T4 Experimentar y concluir | `make ejecutar` → E1…E4 | Ejecutable; **conclusiones con datos reales: vuestras** |
 | T5 Memoria PDF + uso de IA | `memoria/memoria.md` (esqueleto) | **Pendiente (vuestro)** |
 | Reproducible | semillas fijas, tests, huella SHA-256 del dataset | Hecho |
 | Parejas, aportación de cada uno | — | **Pendiente (vuestro)** |
@@ -30,7 +30,7 @@ pip install -r requirements.txt pytest matplotlib
 python3 -m pytest tests -q            # debe decir: 22 passed
 python3 demo_consola.py               # emergencia en Espinardo: tabla de ETAs y A04 elegida
 streamlit run app.py                  # interfaz: clic en el mapa → "Llamar al 112" → ▶ Iniciar
-make experimentos                     # resultados/ con CSV y gráficas e1…e4
+make ejecutar                     # resultados/ con CSV y gráficas e1…e4
 ```
 Qué comprobar en la interfaz:
 - Ambulancias grises = fuera de servicio, azul = ocupada, verde = disponible, naranja = en camino. **Ninguna** empieza en su base.
@@ -73,7 +73,7 @@ El escenario está dividido en **tres conjuntos de datos independientes**: las c
 
 ## 7. Checklist final
 - [ ] Dataset real generado y `DATASET.md` actualizado
-- [ ] `make experimentos ESCENARIO=murcia N=2000` ejecutado; gráficas revisadas
+- [ ] `make ejecutar ESCENARIO=murcia N=2000` ejecutado; gráficas revisadas
 - [ ] Memoria PDF: objetivo, dataset justificado, algoritmos, experimentos, **conclusiones propias**, limitaciones
 - [ ] **Uso de IA documentado** (qué se generó, qué se revisó, qué entendéis)
 - [ ] Aportación de cada miembro clara

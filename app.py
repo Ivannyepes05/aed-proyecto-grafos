@@ -5,6 +5,7 @@ Interfaz mínima: se pincha un punto del mapa (se dibuja el camino más corto de
 «Registrar incidencia» la envía y «Limpiar» vuelve al estado inicial. Toda la teoría de grafos está en core/ y engine/.
 """
 import copy
+import os
 from collections import defaultdict
 
 import folium
@@ -25,7 +26,9 @@ st.markdown("<style>[data-testid='stToolbar'], [data-testid='stDeployButton'], [
 folium.Map.default_js = [("leaflet", "/app/static/leaflet/leaflet.js")]
 folium.Map.default_css = [("leaflet_css", "/app/static/leaflet/leaflet.css")]
 
-ESCENARIO = "espana_demo"            # carpeta de data/ que se muestra (si no existe, el primero disponible)
+# Carpeta de data/ que se muestra: variable de entorno ESCENARIO (la pone `./experimentos --mapa`); si no, 'murcia' si
+# está descargado y, si no, la demo ficticia. Si no existe, se usa el primero disponible.
+ESCENARIO = os.environ.get("ESCENARIO") or ("murcia" if os.path.exists("data/murcia/grafo.graph") else "espana_demo")
 CENTRO_DEFECTO = [40.0, -3.0]
 COLOR = {DISPONIBLE: "#2e7d32", EN_CAMINO: "#ef6c00", OCUPADA: "#1565c0", FUERA_SERVICIO: "#757575"}
 NOMBRE_ESTADO = {DISPONIBLE: "disponible", EN_CAMINO: "en camino", OCUPADA: "ocupada", FUERA_SERVICIO: "fuera de servicio"}

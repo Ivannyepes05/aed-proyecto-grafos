@@ -1,22 +1,51 @@
-# Uso:  make experimentos                         (escenario demo ficticio)
-#       make experimentos ESCENARIO=murcia N=2000  (datos reales descargados con scripts/descargar_osm.py)
-ESCENARIO ?= murcia_demo
-N ?= 1000
-SEMILLA ?= 1
+# Uso:  make               compila el motor y ./experimentos
+#       make descargar     descarga el mapa real de OpenStreetMap (data/murcia/)
+#       make verificar     (opcional) comprueba que los datos descargados son correctos
+#       make ejecutar      ejecuta los experimentos E1-E4 (resultados/)
+#       make mapa          abre la pagina web con el mapa
+#       make test          pruebas automaticas
+# Opciones: ESCENARIO=murcia  N=1000  SEMILLA=1   (p. ej.  make ejecutar ESCENARIO=murcia N=2000)
+CXX := g++
+CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -pedantic
 
-all: motor
+ifeq ($(OS),Windows_NT)
+  EXE := .exe
+  PY ?= python
+  LDFLAGS := -static
+else
+  EXE :=
+  PY ?= python3
+  LDFLAGS :=
+endif
 
-motor:
-	$(MAKE) -C engine engine experimentos
+ESC := $(if $(ESCENARIO),--escenario $(ESCENARIO))
+PROGRAMA := experimentos$(EXE)
 
-experimentos: motor
-	mkdir -p resultados
-	python3 scripts/exportar_bases.py $(ESCENARIO) resultados/bases.txt
-	./engine/experimentos data/$(ESCENARIO)/grafo.graph resultados/bases.txt $(N) $(SEMILLA) resultados | tee resultados/experimentos.txt
-	python3 scripts/graficas_experimentos.py resultados
+.PHONY: all descargar verificar ejecutar mapa test clean
+
+all: engine/engine$(EXE) $(PROGRAMA)
+
+engine/engine$(EXE): engine/engine.cpp engine/motor.hpp
+	$(CXX) $(CXXFLAGS) engine/engine.cpp -o $@ $(LDFLAGS)
+
+$(PROGRAMA): engine/experimentos.cpp engine/motor.hpp
+	$(CXX) $(CXXFLAGS) engine/experimentos.cpp -o $@ $(LDFLAGS)
+
+descargar:
+	$(PY) scripts/descargar_osm.py $(or $(ESCENARIO),murcia)
+	$(PY) scripts/info_dataset.py $(or $(ESCENARIO),murcia)
+
+verificar:
+	$(PY) scripts/verificar_datos.py $(or $(ESCENARIO),murcia)
+
+ejecutar: $(PROGRAMA)
+	./$(PROGRAMA) $(ESC) --n $(or $(N),1000) --semilla $(or $(SEMILLA),1)
+
+mapa: $(PROGRAMA)
+	./$(PROGRAMA) $(ESC) --mapa
 
 test:
-	python3 -m pytest tests -q
+	$(PY) -m pytest tests -q
 
 clean:
-	$(MAKE) -C engine clean
+	rm -f engine/engine engine/engine.exe engine/experimentos engine/experimentos.exe experimentos experimentos.exe

@@ -18,7 +18,7 @@ Dijkstra con cola de prioridad, O((V+E) log V). Dijkstra inverso: una ejecución
 Arquitectura, comandos, pruebas automáticas (C++ = Python = fuerza bruta), semillas fijas.
 
 ## 6. Experimentos y resultados (T4)
-Ejecutar `make experimentos ESCENARIO=murcia N=2000` con los datos REALES y comentar cada gráfica con vuestras palabras:
+Ejecutar `make ejecutar ESCENARIO=murcia N=2000` con los datos REALES y comentar cada gráfica con vuestras palabras:
 - **E1** (`e1_algoritmos.png`): Dijkstra inverso vs k Dijkstra vs k A*: tiempo y nodos expandidos. Comprobación de que coinciden.
 - **E2** (`e2_politicas.png`): asignar desde la posición actual (A) vs desde la base (B) vs línea recta (C). ¿Cuándo importa más?
 - **E3** (`e3_flota.png`): rendimientos decrecientes al añadir ambulancias.

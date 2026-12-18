@@ -4,7 +4,8 @@
 //  (xorshift) con semilla fija, de modo que los resultados NO dependen del compilador ni de la libreria estandar
 //  y son reproducibles en cualquier maquina (los tiempos en ms, evidentemente, si dependen del equipo).
 //
-//  Uso: ./experimentos <grafo> <bases.txt> [N=1000] [semilla=1] [carpeta_resultados=resultados]
+//  Uso: ./experimentos [--escenario NOMBRE] [--n N] [--semilla S] [--salida CARPETA] [--sin-graficas] [--mapa] [--ayuda]
+//       (ejecutar desde la carpeta del proyecto; ./experimentos --ayuda explica cada opcion)
 //
 //  E1  ALGORITMOS: calcular la ETA de k ambulancias a una emergencia con
 //        (a) UN Dijkstra inverso desde la emergencia,  (b) k Dijkstra hacia delante,  (c) k A* hacia delante.
@@ -17,6 +18,8 @@
 // ============================================================================
 #include <chrono>
 #include <cstdint>
+#include <cstdlib>
+#include <filesystem>
 #include <iomanip>
 #include "motor.hpp"
 using namespace std;
@@ -135,19 +138,80 @@ vector<double> etas(const Grafo& g, Posicion em, const vector<Posicion>& origene
     return out;      // -1 = sin ruta
 }
 
+#ifdef _WIN32
+static const char* PYTHON = "python";
+#else
+static const char* PYTHON = "python3";
+#endif
+
+#ifdef _WIN32
+static const char* NULO = "NUL";
+#else
+static const char* NULO = "/dev/null";
+#endif
+
+static bool existe(const string& f) { return ifstream(f).good(); }
+
+static void ayuda(const char* prog) {
+    cout << "Experimentos de asignacion de ambulancias (E1-E4) sobre un grafo de carreteras.\n\n"
+         << "Uso: " << prog << " [opciones]      (desde la carpeta del proyecto)\n\n"
+         << "  --escenario NOMBRE  carpeta de data/ a usar (por defecto 'murcia' si esta descargado, si no 'murcia_demo')\n"
+         << "  --n N               escenarios aleatorios por experimento (por defecto 1000)\n"
+         << "  --semilla S         semilla del generador aleatorio (por defecto 1): misma semilla = mismos resultados\n"
+         << "  --salida CARPETA    donde se guardan CSV y graficas (por defecto resultados)\n"
+         << "  --sin-graficas      no generar las graficas PNG (no necesita matplotlib)\n"
+         << "  --mapa              no ejecuta experimentos: abre en el navegador la pagina web con el mapa del escenario\n"
+         << "  --ayuda             muestra esta ayuda\n\n"
+         << "Ejemplos:\n  " << prog << "\n  " << prog << " --escenario murcia --n 2000\n  " << prog << " --escenario murcia --mapa\n";
+}
+
 int main(int argc, char** argv) {
-    if (argc < 3) { cerr << "Uso: " << argv[0] << " <grafo> <bases.txt> [N=1000] [semilla=1] [carpeta=resultados]\n"; return 1; }
-    int N = argc > 3 ? atoi(argv[3]) : 1000;
-    uint64_t semilla = argc > 4 ? atoll(argv[4]) : 1;
-    string carpeta = argc > 5 ? argv[5] : "resultados";
+    int N = 1000; uint64_t semilla = 1; string carpeta = "resultados", escenario; bool mapa = false, graficas = true;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        auto valor = [&]() -> string {
+            if (i + 1 >= argc) { cerr << "Falta el valor de " << a << " (usa --ayuda)\n"; exit(1); }
+            return argv[++i]; };
+        if (a == "--ayuda" || a == "-h" || a == "--help") { ayuda(argv[0]); return 0; }
+        else if (a == "--escenario") escenario = valor();
+        else if (a == "--n") N = atoi(valor().c_str());
+        else if (a == "--semilla") semilla = atoll(valor().c_str());
+        else if (a == "--salida") carpeta = valor();
+        else if (a == "--sin-graficas") graficas = false;
+        else if (a == "--mapa") mapa = true;
+        else { cerr << "Opcion desconocida: " << a << " (usa --ayuda)\n"; return 1; }
+    }
+    if (N <= 0) { cerr << "--n debe ser un entero positivo\n"; return 1; }
+    if (escenario.empty()) {
+        escenario = existe("data/murcia/grafo.graph") ? "murcia" : "murcia_demo";
+        if (escenario == "murcia_demo")
+            cout << "AVISO: no hay datos reales (data/murcia). Se usa el escenario FICTICIO murcia_demo; ejecuta 'make descargar'.\n";
+    }
+    string grafo = "data/" + escenario + "/grafo.graph", bases_txt = "data/" + escenario + "/bases.txt";
+    if (!existe(grafo)) {
+        cerr << "No existe " << grafo << ". Ejecuta desde la carpeta del proyecto y descarga el escenario con 'make descargar'.\n";
+        return 1;
+    }
+    if (mapa) {                                      // abre la interfaz web (Streamlit) con este escenario
+#ifdef _WIN32
+        _putenv_s("ESCENARIO", escenario.c_str());
+#else
+        setenv("ESCENARIO", escenario.c_str(), 1);
+#endif
+        cout << "Abriendo http://localhost:8501 (Ctrl+C para cerrar)...\n";
+        return system((string(PYTHON) + " -m streamlit run app.py").c_str()) == 0 ? 0 : 1;
+    }
+    // las bases salen de region.json: se regeneran siempre para no usar un bases.txt desactualizado
+    system((string(PYTHON) + " scripts/exportar_bases.py " + escenario + " " + bases_txt + " > " + NULO).c_str());
+    filesystem::create_directories(carpeta);
     Grafo g;
-    if (!g.cargar(argv[1])) { cerr << "No se puede leer " << argv[1] << "\n"; return 1; }
+    if (!g.cargar(grafo)) { cerr << "No se puede leer " << grafo << "\n"; return 1; }
     Muestreador M(g);
     cout << fixed << setprecision(3);
-    cout << "Grafo: " << g.n << " vertices, " << g.arcos.size() << " arcos. N=" << N << " semilla=" << semilla << "\n";
+    cout << "Escenario: " << escenario << "\nGrafo: " << g.n << " vertices, " << g.arcos.size() << " arcos. N=" << N << " semilla=" << semilla << "\n";
 
     vector<Posicion> bases;                          // bases ajustadas al tramo mas cercano
-    { ifstream in(argv[2]); double la, lo;
+    { ifstream in(bases_txt); double la, lo;
       while (in >> la >> lo) { Snap s = snap(g, la, lo); bases.push_back({s.arco, s.t}); } }
     if (bases.empty()) { Rng r(99); for (int i = 0; i < 6; i++) bases.push_back(M(r)); cout << "(sin bases.txt: 6 bases aleatorias)\n"; }
     cout << bases.size() << " bases\n";
@@ -267,4 +331,9 @@ int main(int argc, char** argv) {
           csv << pc << "," << 100.0 * atendibles / total << "," << e.media << "," << e.p90 << "," << e.n << "\n";
       } }
     cout << "\nCSV en " << carpeta << "/\n";
+    if (graficas) {
+        int rc = system((string(PYTHON) + " scripts/graficas_experimentos.py " + carpeta).c_str());
+        if (rc != 0) cout << "(No se pudieron generar las graficas: instala matplotlib con 'pip install -r requirements.txt')\n";
+    }
+    return 0;
 }

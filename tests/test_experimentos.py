@@ -18,10 +18,8 @@ def binario():
 
 
 def ejecutar(binario, carpeta, semilla=1):
-    bases = os.path.join(carpeta, "bases.txt")
-    subprocess.run([sys.executable, os.path.join(RAIZ, "scripts", "exportar_bases.py"), "murcia_demo", bases], check=True, capture_output=True)
-    grafo = os.path.join(RAIZ, "data", "murcia_demo", "grafo.graph")
-    subprocess.run([binario, grafo, bases, "60", str(semilla), carpeta], check=True, capture_output=True)
+    subprocess.run([binario, "--escenario", "murcia_demo", "--n", "60", "--semilla", str(semilla), "--salida", carpeta,
+                    "--sin-graficas"], check=True, capture_output=True, cwd=RAIZ)
 
 
 def leer(carpeta, nombre):

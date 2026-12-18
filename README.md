@@ -8,9 +8,11 @@ La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un n
 
 ## Requisitos
 
-- Linux, macOS o WSL con `g++` y `make`. En Windows nativo sirve MSYS2 (`g++` de `ucrt64`), ver la nota más abajo.
+- Linux, macOS o WSL con `g++` y `make`.
 - Python 3.10 o superior y `pip`.
 - Conexión a Internet para descargar los datos de OpenStreetMap.
+
+En Windows nativo sirve MSYS2 (`g++` de `ucrt64` en el `PATH`) con `make` (`pacman -S make`); en ese caso usa `python` en lugar de `python3` (el `Makefile` ya lo hace).
 
 ## Instalación
 
@@ -20,52 +22,45 @@ Desde la carpeta del proyecto:
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install -r requirements.txt pytest "osmnx>=2.0"
+python -m pip install -r requirements.txt pytest
 make
 ```
 
-`make` compila `engine/engine` (motor que usa la interfaz) y `engine/experimentos`.
-
-**Windows sin `make`:** en PowerShell, con el entorno virtual activado (`.venv\Scripts\Activate.ps1`), pon `C:\msys64\ucrt64\bin` al principio del `PATH` y compila a mano:
-
-```powershell
-$env:Path = "C:\msys64\ucrt64\bin;" + $env:Path
-g++ -std=c++17 -O2 -static engine/engine.cpp -o engine/engine.exe
-g++ -std=c++17 -O2 -static engine/experimentos.cpp -o engine/experimentos.exe
-```
+`make` compila el motor (`engine/engine`) y el programa de experimentos (`./experimentos`). En Windows el entorno se activa con `.venv\Scripts\Activate.ps1`.
 
 ## Descargar el mapa
 
 Con el entorno virtual activado:
 
 ```bash
-python3 scripts/descargar_osm.py murcia
-python3 scripts/info_dataset.py murcia
+make descargar
 ```
 
-Esto crea `data/murcia/` con tres ficheros independientes:
+Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de Murcia, y `scripts/info_dataset.py`, que documenta el resultado. Crea `data/murcia/` con tres ficheros independientes:
 
-- `grafo.graph`: la red de conducción, en un formato de texto sencillo que lee el programa C++.
+- `grafo.graph`: la red, en un formato de texto sencillo que lee el programa C++.
 - `region.json`: zonas, bases operativas y hospitales.
 - `flotas/*.json`: ambulancias y su posición.
 
-`info_dataset.py` escribe `DATASET.md` con la procedencia, el tamaño y el SHA-256 del grafo. La descarga puede tardar varios minutos y la API Overpass tiene límites de uso; si falla, repítela más tarde o usa un área menor con `--bbox N S E O`.
+La descarga depende de OpenStreetMap y puede tardar varios minutos; la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
 
-`region.json` y `flotas/` se copian de la demo y sus coordenadas son aproximadas. Corrígelas a mano (latitud primero; en Murcia la longitud es negativa) y valida:
+Si quieres comprobar que los datos son correctos (de forma opcional):
 
 ```bash
-python3 scripts/verificar_datos.py murcia
+make verificar
 ```
 
-El script comprueba que bases, hospitales y ambulancias están sobre la red descargada. Debe terminar con `0 error(es)`.
+Comprueba que bases, hospitales y ambulancias están sobre la red descargada y termina con `0 error(es)` si todo está bien. `region.json` y `flotas/` se copian de la demo y sus coordenadas son aproximadas: corrígelas a mano (latitud primero; en Murcia la longitud es negativa) y vuelve a verificar.
 
 ## Ejecutar los experimentos
 
+Con los datos descargados:
+
 ```bash
-make experimentos ESCENARIO=murcia N=2000
+./experimentos
 ```
 
-Usa un generador pseudoaleatorio propio con semilla fija (`SEMILLA=1` por defecto), así que los resultados son idénticos en cualquier máquina; solo cambian los milisegundos de E1. Sin `ESCENARIO` se usa la demo ficticia, solo para comprobar que todo funciona.
+o, equivalente, `make ejecutar`. Ejecuta cuatro experimentos y guarda los resultados en `resultados/`: un CSV por experimento y las gráficas `e1…e4*.png` (necesitan `matplotlib`, que ya está en `requirements.txt`).
 
 | Experimento | Pregunta |
 |---|---|
@@ -74,44 +69,44 @@ Usa un generador pseudoaleatorio propio con semilla fija (`SEMILLA=1` por defect
 | E3 | ¿Cómo baja el tiempo de respuesta al aumentar las ambulancias disponibles? |
 | E4 | ¿Cuánto empeora el servicio si se cortan calles al azar? |
 
-La salida se guarda en `resultados/`: un CSV por experimento, `experimentos.txt` y las gráficas `e1…e4*.png`.
-
-Sin `make` (Windows), con los ejecutables ya compilados:
-
-```powershell
-python scripts/exportar_bases.py murcia resultados/bases.txt
-mkdir resultados -Force
-.\engine\experimentos.exe data/murcia/grafo.graph resultados/bases.txt 2000 1 resultados
-python scripts/graficas_experimentos.py resultados
-```
-
-## Ver las rutas en el navegador
-
-Por defecto la interfaz abre `espana_demo`. Para usar los datos reales, cambia en `app.py` la línea `ESCENARIO = "espana_demo"` por `ESCENARIO = "murcia"` y ejecuta:
+Opciones del programa:
 
 ```bash
-streamlit run app.py
+./experimentos --escenario murcia --n 2000 --semilla 1
+./experimentos --ayuda
 ```
 
-Se abre en `http://localhost:8501`. Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Si el puerto 8501 está ocupado, añade `--server.port 8502`. El motor C++ se compila solo la primera vez si hay `g++` en el `PATH`; si no, se usa un motor Python equivalente, más lento.
+- `--escenario`: carpeta de `data/` que se usa (por defecto `murcia`; si no está descargado, avisa y usa la demo ficticia `murcia_demo`).
+- `--n`: número de escenarios aleatorios por experimento (por defecto 1000).
+- `--semilla`: semilla del generador aleatorio. Con la misma semilla los resultados son idénticos en cualquier máquina; solo cambian los milisegundos de E1.
+- `--salida`: carpeta de resultados (por defecto `resultados`).
+- `--sin-graficas`: no genera los PNG.
 
-También hay una demostración por consola:
+Con `make` se pasan como variables: `make ejecutar ESCENARIO=murcia N=2000 SEMILLA=2`.
+
+## Ver el mapa en el navegador
+
+Añade `--mapa` para abrir la página web:
 
 ```bash
-python3 demo_consola.py
+./experimentos --mapa
 ```
+
+o `make mapa`. Se abre en `http://localhost:8501` (Ctrl+C en la terminal para cerrarla). Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
+
+El motor C++ de la web se compila con `make`; si no existe, la interfaz usa un motor Python equivalente, más lento.
 
 ## Pruebas
 
 ```bash
-python3 -m pytest tests -q
+make test
 ```
 
 ## Estructura
 
 - `engine/motor.hpp`: clase `Grafo`, listas de adyacencia, localización del tramo más cercano, Dijkstra inverso y A\*.
 - `engine/engine.cpp`: proceso del motor que usa la interfaz (stdin/stdout).
-- `engine/experimentos.cpp`: experimentos E1–E4.
+- `engine/experimentos.cpp`: programa `./experimentos` con los experimentos E1–E4, `--mapa` y `--ayuda`.
 - `core/`: envoltorio Python del motor, carga de datos, flota, despacho de emergencias y simulación.
 - `app.py`: interfaz Streamlit con folium (Leaflet incluido en `static/`).
 - `scripts/`: descarga de OpenStreetMap, datos ficticios, verificación y gráficas.
@@ -119,4 +114,4 @@ python3 -m pytest tests -q
 - `tests/`: pruebas automáticas.
 - `docs/`: explicación del algoritmo y guías de trabajo.
 - `memoria/`: borrador de la memoria.
-- `Makefile`: compilación y tareas habituales.
+- `Makefile`: `make`, `descargar`, `verificar`, `ejecutar`, `mapa`, `test` y `clean`.

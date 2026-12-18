@@ -23,7 +23,7 @@ No se suben: binarios compilados (`engine/engine`, `engine/experimentos`), `__py
 pip install -r requirements.txt osmnx pytest matplotlib
 python3 scripts/descargar_osm.py murcia
 python3 scripts/info_dataset.py murcia
-make experimentos ESCENARIO=murcia N=2000
+make ejecutar ESCENARIO=murcia N=2000
 ls -lh data/murcia/grafo.graph        # mirad el tamaño
 ```
 **Tamaño del dataset.** GitHub rechaza ficheros de más de **100 MB** y avisa a partir de 50 MB.
@@ -66,7 +66,7 @@ Simulad que sois el profesor, en otra carpeta:
 git clone https://github.com/TU_USUARIO/aed1-ambulancias-112.git prueba
 cd prueba
 pip install -r requirements.txt
-make experimentos ESCENARIO=murcia N=2000
+make ejecutar ESCENARIO=murcia N=2000
 python3 -m pytest tests -q
 streamlit run app.py
 ```
