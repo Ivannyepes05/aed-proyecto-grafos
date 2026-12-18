@@ -26,7 +26,7 @@ Objetivo: que vosotros dos podáis **explicar y defender** cada parte (el PDF ex
 
 ## 3. Comprobaciones paso a paso (que veáis que funciona)
 ```
-pip install -r requirements.txt pytest matplotlib
+pip install -r requirements.txt matplotlib
 python3 -m pytest tests -q            # debe decir: 22 passed
 python3 demo_consola.py               # emergencia en Espinardo: tabla de ETAs y A04 elegida
 streamlit run app.py                  # interfaz: clic en el mapa → "Llamar al 112" → ▶ Iniciar

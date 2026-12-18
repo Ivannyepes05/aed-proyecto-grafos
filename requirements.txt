@@ -2,9 +2,9 @@ streamlit>=1.50
 folium>=0.17
 streamlit-folium>=0.22
 numpy>=1.24
-# Solo para descargar datos reales de OpenStreetMap:
-# osmnx>=2.0
-# Para las gráficas de los experimentos (scripts/graficas_experimentos.py):
+# Descarga de datos reales de OpenStreetMap (make descargar)
+osmnx>=2.0
+# Gráficas de los experimentos
 matplotlib>=3.7
-# Solo para ejecutar las pruebas:
-# pytest
+# Pruebas (make test)
+pytest

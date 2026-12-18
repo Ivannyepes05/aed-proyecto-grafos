@@ -19,7 +19,7 @@ Fecha límite: **martes 22 de diciembre** (todo el día; no lo dejéis para el �
 Necesitáis Python 3.10+, `g++`, `make` y `git`. En Windows lo más fácil es **WSL** (Ubuntu): `sudo apt install build-essential python3-pip python3-venv git`.
 ```
 python3 -m venv .venv && source .venv/bin/activate      # (Windows nativo: .venv\Scripts\activate)
-pip install -r requirements.txt pytest matplotlib
+pip install -r requirements.txt matplotlib
 python3 -m pytest tests -q                                # debe decir: 27 passed
 ```
 ✅ Si salen 27 passed, el entorno está bien.
