@@ -4,7 +4,7 @@ Proyecto didáctico: descarga la red de carreteras de Murcia, la guarda en un fi
 
 La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un nodo de OpenStreetMap); cada arco representa un tramo de vía con un sentido de circulación y su peso es el tiempo estimado de recorrido en segundos (`longitud / velocidad`). La clase `Grafo` guarda los arcos en listas de adyacencia. Una ambulancia puede estar a mitad de una calle, así que su posición es un par `(arco, t)` con `t` entre 0 y 1. Un único Dijkstra sobre el grafo invertido, lanzado desde la emergencia, da el tiempo de llegada de todas las ambulancias a la vez (ver [`docs/dijkstra.md`](docs/dijkstra.md)).
 
-> Los escenarios incluidos en Git (`murcia_demo`, `espana_demo`) son redes **ficticias** para poder probar sin Internet; no sirven para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las bases y las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
+> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirven para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las bases y las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
 
 ## Requisitos
 
@@ -92,7 +92,7 @@ Añade `--mapa` para abrir la página web:
 ./experimentos --mapa
 ```
 
-o `make mapa`. Se abre en `http://localhost:8501` (Ctrl+C en la terminal para cerrarla). Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
+o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
 
 El motor C++ de la web se compila con `make`; si no existe, la interfaz usa un motor Python equivalente, más lento.
 
@@ -112,6 +112,5 @@ make test
 - `scripts/`: descarga de OpenStreetMap, datos ficticios, verificación y gráficas.
 - `data/`: un escenario por carpeta (`grafo.graph`, `region.json`, `flotas/`, `DATASET.md`).
 - `tests/`: pruebas automáticas.
-- `docs/`: explicación del algoritmo y guías de trabajo.
-- `memoria/`: borrador de la memoria.
+- `docs/dijkstra.md`: explicación del algoritmo.
 - `Makefile`: `make`, `descargar`, `verificar`, `ejecutar`, `mapa`, `test` y `clean`.

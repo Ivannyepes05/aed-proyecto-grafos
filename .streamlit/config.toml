@@ -1,6 +1,8 @@
 [server]
 # Sirve static/ en /app/static (Leaflet incluido en el proyecto: el mapa no depende de ningún CDN)
 enableStaticServing = true
+# No pide el email de bienvenida la primera vez que se ejecuta Streamlit
+showEmailPrompt = false
 
 [client]
 # Oculta el botón Deploy y el menú de tres puntos
