@@ -1,6 +1,6 @@
-# Asignación de ambulancias del 112 en Murcia
+# Asignación de ambulancias del 112 en la Región de Murcia
 
-Proyecto didáctico: descarga la red de carreteras de Murcia, la guarda en un fichero de texto y, cuando entra una emergencia, calcula con Dijkstra implementado en C++ qué ambulancia llega antes desde su posición actual.
+Proyecto didáctico: descarga la red de carreteras de la Región de Murcia, la guarda en un fichero de texto y, cuando entra una emergencia, calcula con Dijkstra implementado en C++ qué ambulancia llega antes desde su posición actual.
 
 La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un nodo de OpenStreetMap); cada arco representa un tramo de vía con un sentido de circulación y su peso es el tiempo estimado de recorrido en segundos (`longitud / velocidad`). La clase `Grafo` guarda los arcos en listas de adyacencia. Una ambulancia puede estar a mitad de una calle, así que su posición es un par `(arco, t)` con `t` entre 0 y 1. Un único Dijkstra sobre el grafo invertido, lanzado desde la emergencia, da el tiempo de llegada de todas las ambulancias a la vez (ver [`docs/dijkstra.md`](docs/dijkstra.md)).
 
@@ -36,11 +36,11 @@ Con el entorno virtual activado:
 make descargar
 ```
 
-Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de Murcia, y `scripts/info_dataset.py`, que documenta el resultado. Crea `data/murcia/` con tres ficheros independientes:
+Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de toda la Región de Murcia (solo dentro de su límite oficial), y `scripts/info_dataset.py`, que documenta el resultado. El escenario `data/murcia/` tiene tres ficheros independientes; `make descargar` genera el primero y los otros dos ya vienen en el repositorio:
 
 - `grafo.graph`: la red, en un formato de texto sencillo que lee el programa C++.
-- `region.json`: centro del mapa y zonas.
-- `flotas/*.json`: ambulancias y su posición.
+- `region.json`: centro del mapa, municipios y límite de la región.
+- `flotas/*.json`: ambulancias y su posición (15 en la flota estándar y 6 en la reducida, repartidas por municipios).
 
 La descarga depende de OpenStreetMap y puede tardar varios minutos; la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
 
@@ -50,7 +50,7 @@ Si quieres comprobar que los datos son correctos (de forma opcional):
 make verificar
 ```
 
-Comprueba que las zonas y las ambulancias están sobre la red descargada y termina con `0 error(es)` si todo está bien. `region.json` y `flotas/` se copian de la demo y sus coordenadas son aproximadas: corrígelas a mano (latitud primero; en Murcia la longitud es negativa) y vuelve a verificar.
+Comprueba que los municipios y las ambulancias están dentro de la región y sobre la red descargada y termina con `0 error(es)` si todo está bien. Las coordenadas de municipios y ambulancias son aproximadas (latitud primero; en Murcia la longitud es negativa).
 
 ## Ejecutar los experimentos
 
@@ -92,7 +92,7 @@ Añade `--mapa` para abrir la página web:
 ./experimentos --mapa
 ```
 
-o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. En el mapa solo aparecen las ambulancias, todas disponibles al arrancar. Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
+o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. En el mapa solo aparecen las ambulancias, todas disponibles al arrancar. Pincha un punto dentro del contorno de la región (fuera no se admite) y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
 
 El motor C++ de la web se compila con `make`; si no existe, la interfaz usa un motor Python equivalente, más lento.
 
