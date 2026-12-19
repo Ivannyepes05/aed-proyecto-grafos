@@ -1,0 +1,21 @@
+{
+  "nombre": "Flota estándar (15 ambulancias)",
+  "descripcion": "Una ambulancia en cada uno de 15 municipios de la Región de Murcia. Posiciones hipotéticas.",
+  "ambulancias": [
+    {"id": "A01", "lat": 37.987, "lon": -1.13, "vel_kmh": 70},
+    {"id": "A02", "lat": 37.605, "lon": -0.986, "vel_kmh": 70},
+    {"id": "A03", "lat": 37.671, "lon": -1.701, "vel_kmh": 70},
+    {"id": "A04", "lat": 38.055, "lon": -1.213, "vel_kmh": 70},
+    {"id": "A05", "lat": 38.613, "lon": -1.115, "vel_kmh": 70},
+    {"id": "A06", "lat": 38.474, "lon": -1.325, "vel_kmh": 70},
+    {"id": "A07", "lat": 38.107, "lon": -1.862, "vel_kmh": 70},
+    {"id": "A08", "lat": 38.239, "lon": -1.419, "vel_kmh": 70},
+    {"id": "A09", "lat": 37.407, "lon": -1.583, "vel_kmh": 70},
+    {"id": "A10", "lat": 37.806, "lon": -0.837, "vel_kmh": 70},
+    {"id": "A11", "lat": 37.743, "lon": -0.954, "vel_kmh": 70},
+    {"id": "A12", "lat": 37.769, "lon": -1.501, "vel_kmh": 70},
+    {"id": "A13", "lat": 37.599, "lon": -1.315, "vel_kmh": 70},
+    {"id": "A14", "lat": 37.97, "lon": -1.214, "vel_kmh": 70},
+    {"id": "A15", "lat": 38.042, "lon": -1.49, "vel_kmh": 70}
+  ]
+}

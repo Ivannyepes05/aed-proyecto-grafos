@@ -1,0 +1,12 @@
+{
+  "nombre": "Flota reducida (6 ambulancias)",
+  "descripcion": "Solo 6 ambulancias: sirve para comparar la cobertura con menos medios.",
+  "ambulancias": [
+    {"id": "A01", "lat": 37.987, "lon": -1.13, "vel_kmh": 70},
+    {"id": "A02", "lat": 37.605, "lon": -0.986, "vel_kmh": 70},
+    {"id": "A03", "lat": 37.671, "lon": -1.701, "vel_kmh": 70},
+    {"id": "A04", "lat": 38.055, "lon": -1.213, "vel_kmh": 70},
+    {"id": "A05", "lat": 38.613, "lon": -1.115, "vel_kmh": 70},
+    {"id": "A07", "lat": 38.107, "lon": -1.862, "vel_kmh": 70}
+  ]
+}

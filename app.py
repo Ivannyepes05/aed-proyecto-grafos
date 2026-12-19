@@ -12,6 +12,7 @@ import folium
 import streamlit as st
 from streamlit_folium import st_folium
 
+from core.geo import dentro
 from core.models import DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO, PENDIENTE
 from core.sistema import Sistema, listar_escenarios
 
@@ -51,10 +52,13 @@ def mapa_base(sis):
     r, g = sis.region, sis.red.g
     m = folium.Map(location=r.get("centro", CENTRO_DEFECTO), zoom_start=r.get("zoom", 6), control_scale=True)
     m.get_root().html.add_child(folium.Element("<style>#map_div {height: 100vh !important;}</style>"))   # mapa a toda la altura del iframe
+    if r.get("limite"):                                   # contorno de la zona en la que se puede pinchar
+        folium.PolyLine(r["limite"], color="#0d47a1", weight=2, dash_array="6").add_to(m)
+    max_clase = 3 if g.m > 100000 else 4                  # en redes grandes solo se dibujan las vías más importantes
     por_clase = defaultdict(list)
     for a in range(g.m):
         c = g.clase[a]
-        if c >= 4 or (g.rev[a] != -1 and g.rev[a] < a):
+        if c >= max_clase or (g.rev[a] != -1 and g.rev[a] < a):
             continue                                      # solo vías principales; las de doble sentido una sola vez
         u, v = g.au[a], g.av[a]
         por_clase[c].append([[g.lat[u], g.lon[u]], [g.lat[v], g.lon[v]]])
@@ -116,7 +120,10 @@ ret = st_folium(copy.deepcopy(st.session_state.mapa_base), feature_group_to_add=
 click = ret.get("last_clicked")
 if click and click != st.session_state.get("ultimo_click"):
     st.session_state.ultimo_click = click
-    st.session_state.punto = (click["lat"], click["lng"])
+    limite = sis.region.get("limite")
+    fuera = bool(limite) and not dentro(click["lat"], click["lng"], limite)
+    st.session_state.fuera = fuera
+    st.session_state.punto = None if fuera else (click["lat"], click["lng"])
     st.rerun()
 
 b1, b2, texto = barra.columns([2, 1, 7], vertical_alignment="center")
@@ -126,12 +133,14 @@ if b1.button("Registrar incidencia", type="primary", disabled=not punto, width="
     st.rerun()
 if b2.button("Limpiar", width="stretch"):
     sis.reiniciar()
-    for k in ("punto", "ultimo_click"):
+    for k in ("punto", "ultimo_click", "fuera"):
         st.session_state.pop(k, None)
     st.session_state.version = st.session_state.get("version", 0) + 1   # mapa nuevo: olvida el ultimo clic
     st.rerun()
 
-if punto:
+if st.session_state.get("fuera"):
+    texto.write("Ese punto está fuera de la Región de Murcia: pincha dentro del contorno.")
+elif punto:
     mejor = next((x for x in preview[1] if x["eta_s"] is not None), None)
     lejos = preview[0]                                  # punto sin carretera cerca: la ETA incluye ese tramo a 10 km/h
     aviso = (f" · el punto está a {lejos.dist_via_m / 1000:.1f} km de la carretera más cercana (incluido en el tiempo)"

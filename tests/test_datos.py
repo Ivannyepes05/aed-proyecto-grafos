@@ -7,6 +7,7 @@ import pytest
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
+from core.geo import dentro
 from core.sistema import DATOS, Sistema, listar_flotas
 
 
@@ -41,3 +42,12 @@ def test_todas_las_flotas_son_coherentes(sis, flota):
     assert len(ids) == len(set(ids))
     assert all(a.estado == "disponible" for a in sis.flota.ambulancias.values())
     sis.cambiar_flota("estandar")
+
+
+def test_las_ambulancias_de_murcia_estan_dentro_de_la_region():
+    carpeta = os.path.join(DATOS, "murcia")
+    region = json.load(open(os.path.join(carpeta, "region.json"), encoding="utf-8"))
+    for flota in ("estandar", "reducida"):
+        j = json.load(open(os.path.join(carpeta, "flotas", flota + ".json"), encoding="utf-8"))
+        assert all(dentro(a["lat"], a["lon"], region["limite"]) for a in j["ambulancias"])
+    assert not dentro(38.3452, -0.4810, region["limite"])          # Alicante queda fuera

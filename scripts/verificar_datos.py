@@ -13,6 +13,7 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
+from core.geo import dentro
 from core.red import Red
 from core.sistema import DATOS, listar_flotas
 
@@ -33,6 +34,9 @@ def revisar(tipo, ident, lat, lon):
     m = 0.003
     if not (bbox[0] - m <= lat <= bbox[1] + m and bbox[2] - m <= lon <= bbox[3] + m):
         errores.append(f"{etiqueta}: fuera de la red descargada (lat {bbox[0]:.3f}…{bbox[1]:.3f}, lon {bbox[2]:.3f}…{bbox[3]:.3f})")
+        return None
+    if region.get("limite") and not dentro(lat, lon, region["limite"]):
+        errores.append(f"{etiqueta}: fuera del límite de la región")
         return None
     d = red.snap(lat, lon).dist_m
     if d > UMBRAL_CARRETERA_M:

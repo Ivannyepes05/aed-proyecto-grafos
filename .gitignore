@@ -15,6 +15,9 @@ venv/
 
 # Cache de la descarga de OpenStreetMap
 cache/
+# El mapa real se regenera con 'make descargar'
+data/murcia/grafo.graph
+data/murcia/DATASET.md
 
 # Editor / sistema
 .vscode/
