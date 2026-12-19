@@ -143,7 +143,7 @@ if st.session_state.get("fuera"):
 elif punto:
     mejor = next((x for x in preview[1] if x["eta_s"] is not None), None)
     lejos = preview[0]                                  # punto sin carretera cerca: la ETA incluye ese tramo a 10 km/h
-    aviso = (f" · el punto está a {lejos.dist_via_m / 1000:.1f} km de la carretera más cercana (incluido en el tiempo)"
+    aviso = (f" · incluye {lejos.dist_via_m / 1000:.1f} km sin carretera"
              if lejos.acceso_complicado else "")
     texto.write(f"Más cercana: **{mejor['id']}** · {minutos(mejor['eta_s'])} min · {mejor['dist_m'] / 1000:.1f} km{aviso}"
                 if mejor else "Ninguna ambulancia puede llegar a ese punto.")
