@@ -118,14 +118,14 @@ preview = d.ranking(*punto) if punto else None
 barra = st.container()        # barra de botones encima del mapa (se rellena más abajo); el mapa ocupa el resto de la pantalla
 
 ret = st_folium(copy.deepcopy(st.session_state.mapa_base), feature_group_to_add=capa_dinamica(sis, punto, preview),
-                key="mapa", height=620, use_container_width=True, returned_objects=["last_clicked"]) or {}
+                key=f"mapa{st.session_state.get('version', 0)}", height=620, use_container_width=True, returned_objects=["last_clicked"]) or {}
 click = ret.get("last_clicked")
 if click and click != st.session_state.get("ultimo_click"):
     st.session_state.ultimo_click = click
     st.session_state.punto = (click["lat"], click["lng"])
     st.rerun()
 
-b1, b2, texto = barra.columns([1, 1, 6], vertical_alignment="center")
+b1, b2, texto = barra.columns([2, 1, 7], vertical_alignment="center")
 if b1.button("Registrar incidencia", type="primary", disabled=not punto, width="stretch"):
     d.crear_emergencia(*punto)
     st.session_state.pop("punto", None)               # el punto ya es una incidencia: se quita la vista previa
@@ -134,6 +134,7 @@ if b2.button("Limpiar", width="stretch"):
     sis.reiniciar()
     for k in ("punto", "ultimo_click"):
         st.session_state.pop(k, None)
+    st.session_state.version = st.session_state.get("version", 0) + 1   # mapa nuevo: olvida el ultimo clic
     st.rerun()
 
 if punto:

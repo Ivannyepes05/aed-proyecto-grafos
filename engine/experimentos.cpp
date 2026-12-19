@@ -332,6 +332,7 @@ int main(int argc, char** argv) {
       } }
     cout << "\nCSV en " << carpeta << "/\n";
     if (graficas) {
+        cout << flush;                               // que la salida no se mezcle con la de Python
         int rc = system((string(PYTHON) + " scripts/graficas_experimentos.py " + carpeta).c_str());
         if (rc != 0) cout << "(No se pudieron generar las graficas: instala matplotlib con 'pip install -r requirements.txt')\n";
     }
