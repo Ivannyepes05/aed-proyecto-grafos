@@ -4,7 +4,7 @@ Proyecto didáctico: descarga la red de carreteras de la Región de Murcia, la g
 
 La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un nodo de OpenStreetMap); cada arco representa un tramo de vía con un sentido de circulación y su peso es el tiempo estimado de recorrido en segundos (`longitud / velocidad`). La clase `Grafo` guarda los arcos en listas de adyacencia. Una ambulancia puede estar a mitad de una calle, así que su posición es un par `(arco, t)` con `t` entre 0 y 1. Un único Dijkstra sobre el grafo invertido, lanzado desde la emergencia, da el tiempo de llegada de todas las ambulancias a la vez (ver [`docs/dijkstra.md`](docs/dijkstra.md)).
 
-> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirve para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
+> El mapa real de la Región de Murcia (`data/murcia`, de OpenStreetMap) viene incluido, así que no hace falta descargar nada para probar. `murcia_demo` es una red **ficticia** que usan las pruebas; no sirve para sacar conclusiones. Las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
 
 ## Requisitos
 
@@ -36,13 +36,13 @@ Con el entorno virtual activado:
 make descargar
 ```
 
-Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de toda la Región de Murcia (solo dentro de su límite oficial), y `scripts/info_dataset.py`, que documenta el resultado. El escenario `data/murcia/` tiene tres ficheros independientes; `make descargar` genera el primero y los otros dos ya vienen en el repositorio:
+Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de toda la Región de Murcia (solo dentro de su límite oficial), y `scripts/info_dataset.py`, que documenta el resultado. El escenario `data/murcia/` tiene tres ficheros independientes, que ya vienen en el repositorio; `make descargar` solo sirve para actualizar el mapa:
 
 - `grafo.graph`: la red, en un formato de texto sencillo que lee el programa C++.
 - `region.json`: centro del mapa, municipios y límite de la región.
 - `flotas/*.json`: ambulancias y su posición (15 en la flota estándar y 6 en la reducida, repartidas por municipios).
 
-La descarga de toda la región tarda unos 5 minutos (depende de lo ocupado que esté el servidor); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
+La descarga de toda la región tarda unos 5 minutos (depende de lo ocupado que esté el servidor); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. OpenStreetMap cambia con el tiempo: para reproducir exactamente las mismas cifras usa el `grafo.graph` del repositorio (`git checkout data/murcia` lo recupera).
 
 Si quieres comprobar que los datos son correctos (de forma opcional):
 

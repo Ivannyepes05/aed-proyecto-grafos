@@ -1,0 +1,2 @@
+# Los grafos se guardan siempre con finales de línea LF: así su SHA-256 es el mismo en Windows y en Linux
+*.graph text eol=lf
