@@ -47,7 +47,7 @@ def minutos(s):
 
 
 def mapa_base(sis):
-    """Parte fija del mapa: mapa de Internet, red de carreteras, bases y hospitales."""
+    """Parte fija del mapa: mapa de Internet, red de carreteras."""
     r, g = sis.region, sis.red.g
     m = folium.Map(location=r.get("centro", CENTRO_DEFECTO), zoom_start=r.get("zoom", 6), control_scale=True)
     m.get_root().html.add_child(folium.Element("<style>#map_div {height: 100vh !important;}</style>"))   # mapa a toda la altura del iframe
@@ -61,12 +61,6 @@ def mapa_base(sis):
     for c, lineas in sorted(por_clase.items(), reverse=True):
         color, peso = ESTILO_VIA[c]
         folium.PolyLine(lineas, color=color, weight=peso, opacity=.8, smooth_factor=1.0).add_to(m)
-    for b in sis.flota.bases.values():
-        folium.CircleMarker([b.lat, b.lon], radius=6, color="#000000", weight=2, fill=True, fill_color="#9e9e9e",
-                            fill_opacity=1, tooltip=f"Base: {b.nombre}").add_to(m)
-    for h in sis.flota.hospitales.values():
-        folium.CircleMarker([h.lat, h.lon], radius=6, color="#c62828", weight=3, fill=True, fill_color="#ffffff",
-                            fill_opacity=1, tooltip=f"Hospital: {h.nombre}").add_to(m)
     return m
 
 

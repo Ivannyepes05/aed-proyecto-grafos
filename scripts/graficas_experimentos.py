@@ -36,10 +36,10 @@ for ax, modo in zip(ejes[0], modos):
     media = [float(r["media_min"]) for r in filas]; p90 = [float(r["p90_min"]) for r in filas]
     x = range(len(filas))
     ax.bar([i - .2 for i in x], media, .4, label="media"); ax.bar([i + .2 for i in x], p90, .4, label="percentil 90")
-    ax.set_xticks(list(x)); ax.set_xticklabels(etiquetas); ax.set_title(f"Ambulancias {modo}", fontsize=10)
+    ax.set_xticks(list(x)); ax.set_xticklabels(etiquetas); ax.set_title(modo, fontsize=10)
     ax.grid(alpha=.3, axis="y")
 ejes[0][0].set_ylabel("tiempo real de respuesta (min)"); ejes[0][0].legend()
-fig.suptitle("E2: política de asignación (A = tiempo desde posición actual, B = desde la base, C = línea recta)", fontsize=10)
+fig.suptitle("E2: política de asignación (A = menor tiempo por carretera, B = menor distancia en línea recta)", fontsize=10)
 fig.tight_layout(); fig.savefig(os.path.join(RES, "e2_politicas.png"), dpi=150)
 
 # E3 ---------------------------------------------------------------

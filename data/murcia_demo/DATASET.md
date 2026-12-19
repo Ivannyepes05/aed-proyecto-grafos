@@ -2,9 +2,9 @@
 
 > ⚠️ **DATASET FICTICIO**: red de cuadrícula generada por `scripts/generar_demo.py`. NO son carreteras reales y NO debe usarse para extraer conclusiones.
 
-- **Fichero**: `data/murcia_demo/grafo.graph` (+ `region.json` con zonas, bases, hospitales y ambulancias iniciales)
+- **Fichero**: `data/murcia_demo/grafo.graph` (+ `region.json` con las zonas y `flotas/` con las ambulancias)
 - **Procedencia**: Generado con `python3 scripts/generar_demo.py` (semilla fija: siempre produce el mismo fichero).
-- **Fecha de generación de este informe**: 2026-12-01
+- **Fecha de generación de este informe**: 2026-12-19
 - **SHA-256 de grafo.graph**: `12b05792ed58dd00c981ecab54129f271cb3f92d6e2331b1054164c5885772d5`
 
 ## Estadísticas
@@ -30,16 +30,16 @@
 | Dataset | Fichero | Contenido |
 |---|---|---|
 | 1. Calles | `grafo.graph` | red viaria dirigida (estadísticas de arriba) |
-| 2. Lugares fijos | `region.json` | 8 zonas, 6 bases operativas, 3 hospitales |
-| 3. Flotas | `flotas/*.json` | ambulancias y su posición inicial (independiente de su base): |
+| 2. Región | `region.json` | centro del mapa y 8 zonas |
+| 3. Flotas | `flotas/*.json` | ambulancias y su posición inicial |
 
 | Fichero | Flota | Ambulancias |
 |---|---|---|
-| `flotas/estandar.json` | Flota estándar (9 ambulancias dispersas) | 9 |
-| `flotas/reducida.json` | Flota reducida (4 ambulancias, turno de noche) | 4 |
+| `flotas/estandar.json` | Flota estándar (9 ambulancias) | 9 |
+| `flotas/reducida.json` | Flota reducida (4 ambulancias) | 4 |
 
 Separarlos permite cambiar de ciudad (otro grafo) o de escenario de flota sin tocar el resto.
-Las coordenadas de bases, hospitales y ambulancias son **aproximadas**: verificadlas en un mapa.
+Las coordenadas de las ambulancias son **aproximadas**: verificadlas en un mapa.
 
 ## Formato de `grafo.graph` (texto plano)
 ```

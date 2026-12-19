@@ -9,7 +9,7 @@ Requiere:  pip install osmnx      (necesita Internet; usa la API Overpass, con l
            ver https://wiki.openstreetmap.org/wiki/Overpass_API#Limitations. Descargad zonas grandes por partes.)
 
 Crea  data/<nombre>/grafo.graph  (dataset 1: calles) y, si no existen, copia de murcia_demo las plantillas
-de data/<nombre>/region.json (dataset 2: zonas, bases, hospitales) y data/<nombre>/flotas/ (dataset 3: ambulancias).
+de data/<nombre>/region.json (dataset 2: zonas) y data/<nombre>/flotas/ (dataset 3: ambulancias).
 Editadlas con coordenadas REALES; el campo "ficticio" pasa a false.
 """
 import argparse, json, os, shutil
@@ -50,7 +50,7 @@ def main():
         plantilla = json.load(open(os.path.join(RAIZ, "murcia_demo", "region.json"), encoding="utf-8"))
         plantilla["nombre"] = f"{a.nombre} (OpenStreetMap)"
         plantilla["ficticio"] = False
-        plantilla["descripcion"] = "Red viaria real de OpenStreetMap. Revisad bases, hospitales y ambulancias."
+        plantilla["descripcion"] = "Red viaria real de OpenStreetMap. Revisad las posiciones de las ambulancias."
         json.dump(plantilla, open(destino_json, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     destino_flotas = os.path.join(carpeta, "flotas")
     if not os.path.exists(destino_flotas):

@@ -1,43 +1,19 @@
-"""Gestión de ambulancias y de bases operativas.
-
-IMPORTANTE: la posición de una ambulancia es independiente de su base. La base es solo una referencia
-administrativa. Nunca se coloca una ambulancia en su base al arrancar salvo que el escenario lo indique.
-"""
-from .models import Ambulancia, Base, Hospital, ESTADOS, DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO
+"""Gestión de ambulancias: posición sobre la red viaria y estado."""
+from .models import Ambulancia, ESTADOS, DISPONIBLE, EN_CAMINO, FUERA_SERVICIO
 from .engine import Pos
 
 
 class Flota:
     def __init__(self, red):
         self.red = red
-        self.bases = {}
-        self.hospitales = {}
         self.ambulancias = {}
 
-    # ---------------- bases ----------------
-    def registrar_base(self, id, nombre, lat, lon):
-        self.bases[id] = Base(id, nombre, lat, lon)
-        return self.bases[id]
-
-    def registrar_hospital(self, id, nombre, lat, lon):
-        self.hospitales[id] = Hospital(id, nombre, lat, lon)
-
-    def ambulancias_de_base(self, base_id):
-        return [a for a in self.ambulancias.values() if a.base_id == base_id]
-
-    def asignar_a_base(self, amb_id, base_id):
-        if base_id not in self.bases:
-            raise KeyError(f"Base desconocida: {base_id}")
-        self.ambulancias[amb_id].base_id = base_id        # no mueve la ambulancia
-
     # ---------------- ambulancias ----------------
-    def registrar_ambulancia(self, id, base_id, lat, lon, estado=DISPONIBLE, vel_kmh=60.0, patrulla=False,
+    def registrar_ambulancia(self, id, lat, lon, estado=DISPONIBLE, vel_kmh=60.0, patrulla=False,
                              radio_patrulla_m=3000.0):
         if id in self.ambulancias:
             raise ValueError(f"Ambulancia duplicada: {id}")
-        if base_id not in self.bases:
-            raise KeyError(f"Base desconocida: {base_id}")
-        a = Ambulancia(id=id, base_id=base_id, lat=lat, lon=lon, estado=estado, vel_kmh=vel_kmh, patrulla=patrulla,
+        a = Ambulancia(id=id, lat=lat, lon=lon, estado=estado, vel_kmh=vel_kmh, patrulla=patrulla,
                        radio_patrulla_m=radio_patrulla_m)
         self.ambulancias[id] = a
         self.colocar(a, lat, lon)

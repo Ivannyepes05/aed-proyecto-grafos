@@ -2,7 +2,7 @@
 
 Un escenario es una carpeta data/<nombre>/ con TRES conjuntos de datos independientes:
     grafo.graph        1) red viaria (OpenStreetMap real o ficticia): las calles
-    region.json        2) lugares fijos: metadatos, zonas, bases operativas y hospitales
+    region.json        2) región: metadatos del mapa y zonas
     flotas/<f>.json   3) flotas: ambulancias y su posición inicial (puede haber varias flotas por región)
 Para ampliar a otra provincia/país solo hay que añadir otra carpeta (scripts/descargar_osm.py); el código
 no contiene ninguna coordenada ni municipio concreto.
@@ -63,13 +63,8 @@ class Sistema:
             self.datos_flota = json.load(f)
         ambulancias = self.datos_flota["ambulancias"]
         self.flota = Flota(self.red)
-        for b in r["bases"]:
-            self.flota.registrar_base(b["id"], b["nombre"], b["lat"], b["lon"])
-        for h in r.get("hospitales", []):
-            self.flota.registrar_hospital(h["id"], h["nombre"], h["lat"], h["lon"])
-        for a in ambulancias:           # posición inicial propia de cada ambulancia, NO la de su base
-            self.flota.registrar_ambulancia(a["id"], a["base"], a["lat"], a["lon"], a.get("estado", "disponible"),
-                                            a.get("vel_kmh", 60.0))
+        for a in ambulancias:           # al arrancar todas están disponibles
+            self.flota.registrar_ambulancia(a["id"], a["lat"], a["lon"], vel_kmh=a.get("vel_kmh", 60.0))
         self.despacho = Despacho(self.red, self.flota, umbral_acceso_m=r.get("umbral_acceso_m", 300.0))
         self.sim = Simulacion(self.red, self.flota, self.despacho)
         for a in ambulancias:

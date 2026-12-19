@@ -49,7 +49,7 @@ filas = "\n".join(f"| {NOMBRES[c]} | {n_clase[c]:,} | {km_clase[c]:,.1f} | {', '
 txt = f"""# Dataset: {region['nombre']}
 
 {aviso}
-- **Fichero**: `data/{esc}/grafo.graph` (+ `region.json` con zonas, bases, hospitales y ambulancias iniciales)
+- **Fichero**: `data/{esc}/grafo.graph` (+ `region.json` con las zonas y `flotas/` con las ambulancias)
 - **Procedencia**: {procedencia}
 - **Fecha de generación de este informe**: {date.today().isoformat()}
 - **SHA-256 de grafo.graph**: `{sha}`
@@ -72,15 +72,15 @@ txt = f"""# Dataset: {region['nombre']}
 | Dataset | Fichero | Contenido |
 |---|---|---|
 | 1. Calles | `grafo.graph` | red viaria dirigida (estadísticas de arriba) |
-| 2. Lugares fijos | `region.json` | {len(region.get('zonas', []))} zonas, {len(region.get('bases', []))} bases operativas, {len(region.get('hospitales', []))} hospitales |
-| 3. Flotas | `flotas/*.json` | ambulancias y su posición inicial (independiente de su base): |
+| 2. Región | `region.json` | centro del mapa y {len(region.get('zonas', []))} zonas |
+| 3. Flotas | `flotas/*.json` | ambulancias y su posición inicial |
 
 | Fichero | Flota | Ambulancias |
 |---|---|---|
 {filas_flotas}
 
 Separarlos permite cambiar de ciudad (otro grafo) o de escenario de flota sin tocar el resto.
-Las coordenadas de bases, hospitales y ambulancias son **aproximadas**: verificadlas en un mapa.
+Las coordenadas de las ambulancias son **aproximadas**: verificadlas en un mapa.
 
 ## Formato de `grafo.graph` (texto plano)
 ```

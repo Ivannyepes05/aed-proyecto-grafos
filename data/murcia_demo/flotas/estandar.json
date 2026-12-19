@@ -1,10 +1,9 @@
 {
-  "nombre": "Flota estándar (9 ambulancias dispersas)",
-  "descripcion": "Ambulancias en posiciones propias, lejos de sus bases, con distintos estados (disponible, ocupada, fuera de servicio). Posiciones aproximadas.",
+  "nombre": "Flota estándar (9 ambulancias)",
+  "descripcion": "Nueve ambulancias repartidas por la zona, todas disponibles. Posiciones aproximadas.",
   "ambulancias": [
     {
       "id": "A01",
-      "base": "B1",
       "lat": 38.043,
       "lon": -1.029,
       "vel_kmh": 70,
@@ -13,7 +12,6 @@
     },
     {
       "id": "A02",
-      "base": "B1",
       "lat": 37.97,
       "lon": -1.1,
       "vel_kmh": 60,
@@ -22,28 +20,24 @@
     },
     {
       "id": "A03",
-      "base": "B2",
       "lat": 37.975,
       "lon": -1.2,
       "vel_kmh": 60
     },
     {
       "id": "A04",
-      "base": "B3",
       "lat": 38.04,
       "lon": -1.17,
       "vel_kmh": 65
     },
     {
       "id": "A05",
-      "base": "B4",
       "lat": 38.055,
       "lon": -1.07,
       "vel_kmh": 60
     },
     {
       "id": "A06",
-      "base": "B5",
       "lat": 38.029,
       "lon": -1.24,
       "vel_kmh": 60,
@@ -52,26 +46,21 @@
     },
     {
       "id": "A07",
-      "base": "B6",
       "lat": 37.99,
       "lon": -1.14,
       "vel_kmh": 60
     },
     {
       "id": "A08",
-      "base": "B3",
       "lat": 37.95,
       "lon": -1.15,
-      "vel_kmh": 60,
-      "estado": "fuera_de_servicio"
+      "vel_kmh": 60
     },
     {
       "id": "A09",
-      "base": "B2",
       "lat": 38.0,
       "lon": -1.2,
-      "vel_kmh": 60,
-      "estado": "ocupada"
+      "vel_kmh": 60
     }
   ]
 }

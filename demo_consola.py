@@ -14,11 +14,9 @@ d, f = sis.despacho, sis.flota
 print(f"Escenario: {sis.region['nombre']}")
 print(f"Motor de grafos: {sis.red.motor} · {sis.red.g.n} vértices · {sis.red.g.m} arcos dirigidos\n")
 
-print("1) Ambulancias: la posición actual NO es la de su base")
-print(f"   {'ID':4} {'estado':18} {'base':22} {'distancia a su base':>20}")
+print("1) Ambulancias disponibles")
 for a in f.ambulancias.values():
-    b = f.bases[a.base_id]
-    print(f"   {a.id:4} {a.estado:18} {b.nombre:22} {haversine_m(a.snap_lat, a.snap_lon, b.lat, b.lon) / 1000:17.1f} km")
+    print(f"   {a.id:4} ({a.snap_lat:.5f}, {a.snap_lon:.5f})")
 
 zona = next((z for z in sis.region.get("zonas", []) if z["nombre"] == "Espinardo"), sis.region["zonas"][0])
 print(f"\n2) Llamada al 112 desde {zona['nombre']} ({zona['lat']}, {zona['lon']})")
@@ -47,5 +45,5 @@ while amb.estado == "en_camino":
         print(f"   t={t / 60:4.1f} min  {amb.id} en ({amb.snap_lat:.5f}, {amb.snap_lon:.5f})  ETA restante {amb.eta_s / 60:.1f} min")
 print(f"   {amb.id} llegó a los ~{t / 60:.1f} min (ETA calculada {emerg.eta_s / 60:.1f} min) -> estado: {amb.estado}")
 d.finalizar(emerg.id)
-print(f"\n6) Intervención finalizada: {amb.id} vuelve a estar {amb.estado} en el lugar donde está (no regresa a su base).")
+print(f"\n6) Intervención finalizada: {amb.id} vuelve a estar {amb.estado} en el lugar donde está.")
 sis.cerrar()

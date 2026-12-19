@@ -25,10 +25,8 @@ def limpio(sis):
     sis.reiniciar()
 
 
-def test_posicion_independiente_de_la_base(sis):
-    for a in sis.flota.ambulancias.values():
-        b = sis.flota.bases[a.base_id]
-        assert haversine_m(a.lat, a.lon, b.lat, b.lon) > 300, f"{a.id} está en su base"
+def test_todas_disponibles_al_arrancar(sis):
+    assert all(a.estado == DISPONIBLE for a in sis.flota.ambulancias.values())
     assert len({(a.arco, round(a.t, 3)) for a in sis.flota.ambulancias.values()}) == len(sis.flota.ambulancias)
 
 
@@ -63,7 +61,8 @@ def test_eta_elegida_coincide_con_fuerza_bruta(sis):
 
 def test_ocupada_y_fuera_de_servicio_no_reciben_asignacion(sis):
     a09, a08 = sis.flota.ambulancias["A09"], sis.flota.ambulancias["A08"]
-    assert a09.estado == OCUPADA and a08.estado == FUERA_SERVICIO
+    a09.estado = OCUPADA
+    sis.flota.fuera_de_servicio("A08")
     for amb in (a09, a08):     # emergencia justo donde están (serían las más rápidas)
         em = sis.despacho.crear_emergencia(amb.lat, amb.lon)
         assert em.ambulancia_id not in ("A09", "A08")
@@ -95,10 +94,10 @@ def test_emergencia_sin_ruta_posible(sis):
 
 def test_empate_de_tiempos(sis):
     a = sis.flota.ambulancias
-    for i in ("A01", "A02", "A04", "A05", "A06", "A07"):
+    for i in ("A01", "A02", "A04", "A05", "A06", "A07", "A08"):
         sis.flota.fuera_de_servicio(i)
     sis.flota.colocar(a["A03"], 37.99, -1.14)
-    sis.flota.colocar(a["A09"], 37.99, -1.14); a["A09"].estado = DISPONIBLE   # misma posición exacta => mismo ETA
+    sis.flota.colocar(a["A09"], 37.99, -1.14)   # misma posición exacta => mismo ETA
     em = sis.despacho.crear_emergencia(38.01, -1.10)
     assert "Empate" in em.nota and em.ambulancia_id == "A03"         # desempate determinista: id menor
 
@@ -144,7 +143,7 @@ def test_simulacion_cumple_la_eta_y_el_ciclo_de_vida(sis):
     assert haversine_m(amb.snap_lat, amb.snap_lon, em.snap_lat, em.snap_lon) < 1.0
     sis.despacho.finalizar(em.id)
     assert amb.estado == DISPONIBLE and em.estado == FINALIZADA
-    assert haversine_m(amb.lat, amb.lon, sis.flota.bases[amb.base_id].lat, sis.flota.bases[amb.base_id].lon) > 100  # no vuelve a la base
+    assert haversine_m(amb.snap_lat, amb.snap_lon, em.snap_lat, em.snap_lon) < 1.0       # se queda donde terminó
 
 
 def test_ambulancia_no_se_sale_de_la_red_ni_se_teletransporta(sis):
@@ -183,3 +182,12 @@ def test_corte_de_via_en_ruta_recalcula(sis):
     if amb.estado == EN_CAMINO:
         assert amb.eta_s >= eta0 - 1e-6
         assert medio not in [s[0] for s in amb.segs]
+
+
+def test_la_web_se_recupera_si_el_motor_muere(sis):
+    if not hasattr(sis.red.engine, "p"):
+        pytest.skip("sin motor C++")
+    antes = sis.despacho.ranking(38.0, -1.14)[1]
+    sis.red.engine.p.kill(); sis.red.engine.p.wait()
+    despues = sis.despacho.ranking(38.0, -1.14)[1]
+    assert [(f["id"], f["eta_s"]) for f in antes] == [(f["id"], f["eta_s"]) for f in despues]

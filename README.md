@@ -4,7 +4,7 @@ Proyecto didáctico: descarga la red de carreteras de Murcia, la guarda en un fi
 
 La red es un grafo dirigido y ponderado. Cada vértice representa un cruce (un nodo de OpenStreetMap); cada arco representa un tramo de vía con un sentido de circulación y su peso es el tiempo estimado de recorrido en segundos (`longitud / velocidad`). La clase `Grafo` guarda los arcos en listas de adyacencia. Una ambulancia puede estar a mitad de una calle, así que su posición es un par `(arco, t)` con `t` entre 0 y 1. Un único Dijkstra sobre el grafo invertido, lanzado desde la emergencia, da el tiempo de llegada de todas las ambulancias a la vez (ver [`docs/dijkstra.md`](docs/dijkstra.md)).
 
-> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirve para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las bases y las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
+> El escenario incluido en Git (`murcia_demo`) es una red **ficticia** para poder probar sin Internet; no sirve para sacar conclusiones. Los datos reales se descargan de OpenStreetMap (ver más abajo). Las posiciones de las ambulancias son hipotéticas y los tiempos son estimaciones, sin tráfico en tiempo real.
 
 ## Requisitos
 
@@ -39,7 +39,7 @@ make descargar
 Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de Murcia, y `scripts/info_dataset.py`, que documenta el resultado. Crea `data/murcia/` con tres ficheros independientes:
 
 - `grafo.graph`: la red, en un formato de texto sencillo que lee el programa C++.
-- `region.json`: zonas, bases operativas y hospitales.
+- `region.json`: centro del mapa y zonas.
 - `flotas/*.json`: ambulancias y su posición.
 
 La descarga depende de OpenStreetMap y puede tardar varios minutos; la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
@@ -50,7 +50,7 @@ Si quieres comprobar que los datos son correctos (de forma opcional):
 make verificar
 ```
 
-Comprueba que bases, hospitales y ambulancias están sobre la red descargada y termina con `0 error(es)` si todo está bien. `region.json` y `flotas/` se copian de la demo y sus coordenadas son aproximadas: corrígelas a mano (latitud primero; en Murcia la longitud es negativa) y vuelve a verificar.
+Comprueba que las zonas y las ambulancias están sobre la red descargada y termina con `0 error(es)` si todo está bien. `region.json` y `flotas/` se copian de la demo y sus coordenadas son aproximadas: corrígelas a mano (latitud primero; en Murcia la longitud es negativa) y vuelve a verificar.
 
 ## Ejecutar los experimentos
 
@@ -65,7 +65,7 @@ o, equivalente, `make ejecutar`. Ejecuta cuatro experimentos y guarda los result
 | Experimento | Pregunta |
 |---|---|
 | E1 | ¿Cuánto ahorra un Dijkstra inverso frente a k Dijkstra o k A\* para obtener la llegada de k ambulancias? |
-| E2 | ¿Cuánto mejora asignar desde la posición actual frente a asignar desde la base o por distancia en línea recta? |
+| E2 | ¿Cuánto mejora elegir la ambulancia por tiempo por carretera frente a elegirla por distancia en línea recta? |
 | E3 | ¿Cómo baja el tiempo de respuesta al aumentar las ambulancias disponibles? |
 | E4 | ¿Cuánto empeora el servicio si se cortan calles al azar? |
 
@@ -92,7 +92,7 @@ Añade `--mapa` para abrir la página web:
 ./experimentos --mapa
 ```
 
-o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
+o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. En el mapa solo aparecen las ambulancias, todas disponibles al arrancar. Pincha un punto del mapa y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
 
 El motor C++ de la web se compila con `make`; si no existe, la interfaz usa un motor Python equivalente, más lento.
 

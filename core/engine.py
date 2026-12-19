@@ -164,20 +164,45 @@ class CppEngine:
 
     def __init__(self, g: GraphData, ruta_grafo: str, binario: str):
         self.g = g
-        self.p = subprocess.Popen([binario], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
-        r = self._cmd(f"LOAD {os.path.abspath(ruta_grafo)}")
+        self._binario, self._grafo = binario, os.path.abspath(ruta_grafo)
+        self._factores, self._bloqueados = None, set()      # estado que hay que reponer si se reinicia
+        self._arrancar()
+
+    def _arrancar(self):
+        self.p = subprocess.Popen([self._binario], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        r = self._intercambiar(f"LOAD {self._grafo}\n", 1)[0]
         if not r.startswith("OK"):
             raise RuntimeError(r)
+        if self._factores:
+            self._intercambiar(self._factores, 1)
+        for arco in self._bloqueados:
+            self._intercambiar(f"BLOCK {arco} 1\n", 1)
+
+    def _intercambiar(self, mensaje, n_lineas):
+        self.p.stdin.write(mensaje); self.p.stdin.flush()
+        lineas = [self.p.stdout.readline() for _ in range(n_lineas)]
+        if not all(lineas):
+            raise BrokenPipeError("el motor C++ ha terminado")
+        return [x.strip() for x in lineas]
+
+    def _enviar(self, mensaje, n_lineas=1):
+        try:
+            return self._intercambiar(mensaje, n_lineas)
+        except OSError:                                     # el proceso ha muerto: se reinicia y se reintenta
+            self.p.kill()
+            self._arrancar()
+            return self._intercambiar(mensaje, n_lineas)
 
     def _cmd(self, linea):
-        self.p.stdin.write(linea + "\n"); self.p.stdin.flush()
-        return self.p.stdout.readline().strip()
+        return self._enviar(linea + "\n")[0]
 
     def set_factores(self, f):
-        self._cmd("FACTORS " + " ".join(str(x) for x in f))
+        self._factores = "FACTORS " + " ".join(str(x) for x in f) + "\n"
+        self._enviar(self._factores)
 
     def set_bloqueado(self, arco, valor):
         self._cmd(f"BLOCK {arco} {int(bool(valor))}")
+        (self._bloqueados.add if valor else self._bloqueados.discard)(arco)
 
     def snap(self, lat, lon):
         p = self._cmd(f"SNAP {lat!r} {lon!r}").split()
@@ -187,10 +212,9 @@ class CppEngine:
         fuentes = list(fuentes)
         msg = f"ROUTE {destino.arco} {destino.t!r} {len(fuentes)}\n" + "".join(
             f"{i} {p.arco} {p.t!r}\n" for i, (_, p) in enumerate(fuentes))
-        self.p.stdin.write(msg); self.p.stdin.flush()
         res = {}
-        for i in range(len(fuentes)):
-            q = self.p.stdout.readline().split()
+        for linea in self._enviar(msg, len(fuentes)):
+            q = linea.split()
             fid = fuentes[int(q[1])][0]
             eta = float(q[2])
             R = Resultado(fid, INF if eta < 0 else eta)

@@ -3,7 +3,6 @@ engine/engine
 engine/experimentos
 /experimentos
 /experimentos.exe
-data/*/bases.txt
 engine/*.exe
 *.o
 
@@ -24,4 +23,3 @@ cache/
 
 # Resultados de pruebas rápidas: subid solo los de la ejecución FINAL con datos reales
 # (quitad esta línea cuando vayáis a subir resultados definitivos)
-resultados/bases.txt

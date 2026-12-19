@@ -9,25 +9,8 @@ PENDIENTE, ASIGNADA, ATENDIENDO, FINALIZADA = "pendiente", "asignada", "atendien
 
 
 @dataclass
-class Base:
-    id: str
-    nombre: str
-    lat: float
-    lon: float
-
-
-@dataclass
-class Hospital:
-    id: str
-    nombre: str
-    lat: float
-    lon: float
-
-
-@dataclass
 class Ambulancia:
     id: str
-    base_id: str                     # base de REFERENCIA: no determina la posición actual
     lat: float                       # coordenadas actuales (reales o simuladas)
     lon: float
     arco: int = -1                   # ubicación en la red: arco dirigido más cercano...

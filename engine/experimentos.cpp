@@ -10,9 +10,8 @@
 //  E1  ALGORITMOS: calcular la ETA de k ambulancias a una emergencia con
 //        (a) UN Dijkstra inverso desde la emergencia,  (b) k Dijkstra hacia delante,  (c) k A* hacia delante.
 //        Se verifica que las tres dan el mismo resultado y se compara tiempo y nodos expandidos.
-//  E2  POLITICA DE ASIGNACION: elegir por (A) tiempo desde la POSICION ACTUAL (la de este proyecto),
-//        (B) tiempo desde la BASE, (C) distancia en LINEA RECTA desde la posicion actual.
-//        Se mide el tiempo REAL de respuesta (desde la posicion actual) de la ambulancia elegida.
+//  E2  POLITICA DE ASIGNACION: elegir la ambulancia por (A) tiempo por carretera o (B) distancia en LINEA RECTA.
+//        Se mide el tiempo REAL de respuesta por carretera de la elegida, con 5, 10 y 20 ambulancias.
 //  E3  TAMANO DE FLOTA: tiempo de respuesta frente al numero de ambulancias disponibles.
 //  E4  ROBUSTEZ: tiempo de respuesta y % de emergencias atendibles al cortar una fraccion de las vias.
 // ============================================================================
@@ -111,22 +110,10 @@ Est estadistica(vector<double> v) {
 
 double ms_desde(chrono::steady_clock::time_point t0) { return chrono::duration<double, milli>(chrono::steady_clock::now() - t0).count(); }
 
-struct Ambulancia { Posicion pos, base; };
-
-// Flota de k ambulancias. modo 0: posiciones uniformes por toda la red. modo 1: cerca de su base (radio_m).
-vector<Ambulancia> crearFlota(const Grafo& g, Muestreador& M, Rng& rng, const vector<Posicion>& bases, int k, int modo, double radio_m) {
-    vector<Ambulancia> f;
-    for (int i = 0; i < k; i++) {
-        Posicion base = bases[i % bases.size()], p = M(rng);
-        if (modo == 1) {
-            auto [bla, blo] = coord(g, base);
-            for (int intento = 0; intento < 5000; intento++) {
-                p = M(rng); auto [la, lo] = coord(g, p);
-                if (haversine(la, lo, bla, blo) <= radio_m) break;
-            }
-        }
-        f.push_back({p, base});
-    }
+// Flota de k ambulancias en posiciones aleatorias de la red.
+vector<Posicion> crearFlota(Muestreador& M, Rng& rng, int k) {
+    vector<Posicion> f;
+    for (int i = 0; i < k; i++) f.push_back(M(rng));
     return f;
 }
 
@@ -142,12 +129,6 @@ vector<double> etas(const Grafo& g, Posicion em, const vector<Posicion>& origene
 static const char* PYTHON = "python";
 #else
 static const char* PYTHON = "python3";
-#endif
-
-#ifdef _WIN32
-static const char* NULO = "NUL";
-#else
-static const char* NULO = "/dev/null";
 #endif
 
 static bool existe(const string& f) { return ifstream(f).good(); }
@@ -187,7 +168,7 @@ int main(int argc, char** argv) {
         if (escenario == "murcia_demo")
             cout << "AVISO: no hay datos reales (data/murcia). Se usa el escenario FICTICIO murcia_demo; ejecuta 'make descargar'.\n";
     }
-    string grafo = "data/" + escenario + "/grafo.graph", bases_txt = "data/" + escenario + "/bases.txt";
+    string grafo = "data/" + escenario + "/grafo.graph";
     if (!existe(grafo)) {
         cerr << "No existe " << grafo << ". Ejecuta desde la carpeta del proyecto y descarga el escenario con 'make descargar'.\n";
         return 1;
@@ -201,20 +182,12 @@ int main(int argc, char** argv) {
         cout << "Abriendo http://localhost:8501 (Ctrl+C para cerrar)...\n";
         return system((string(PYTHON) + " -m streamlit run app.py").c_str()) == 0 ? 0 : 1;
     }
-    // las bases salen de region.json: se regeneran siempre para no usar un bases.txt desactualizado
-    system((string(PYTHON) + " scripts/exportar_bases.py " + escenario + " " + bases_txt + " > " + NULO).c_str());
     filesystem::create_directories(carpeta);
     Grafo g;
     if (!g.cargar(grafo)) { cerr << "No se puede leer " << grafo << "\n"; return 1; }
     Muestreador M(g);
     cout << fixed << setprecision(3);
     cout << "Escenario: " << escenario << "\nGrafo: " << g.n << " vertices, " << g.arcos.size() << " arcos. N=" << N << " semilla=" << semilla << "\n";
-
-    vector<Posicion> bases;                          // bases ajustadas al tramo mas cercano
-    { ifstream in(bases_txt); double la, lo;
-      while (in >> la >> lo) { Snap s = snap(g, la, lo); bases.push_back({s.arco, s.t}); } }
-    if (bases.empty()) { Rng r(99); for (int i = 0; i < 6; i++) bases.push_back(M(r)); cout << "(sin bases.txt: 6 bases aleatorias)\n"; }
-    cout << bases.size() << " bases\n";
 
     // ------------------------------------------------------------------ E1
     cout << "\n=== E1: ETA de k ambulancias: Dijkstra inverso (1 ejecucion) vs k Dijkstra vs k A* ===\n";
@@ -248,45 +221,40 @@ int main(int argc, char** argv) {
       } }
 
     // ------------------------------------------------------------------ E2
-    cout << "\n=== E2: politica de asignacion (k=10 ambulancias, tiempo REAL de respuesta en minutos) ===\n";
+    cout << "\n=== E2: politica de asignacion (tiempo REAL de respuesta en minutos) ===\n";
     { ofstream csv(carpeta + "/e2_politicas.csv");
       csv << "modo,politica,media_min,mediana_min,p90_min,max_min,pct_distinta_de_A,extra_medio_min_si_distinta,n\n";
-      const char* modos[] = {"dispersa (toda la red)", "cerca de su base (3 km)"};
-      const char* pol[] = {"A: menor tiempo desde posicion actual", "B: menor tiempo desde la base", "C: menor distancia en linea recta"};
-      for (int modo = 0; modo < 2; modo++) {
-          Rng rng(semilla * 77 + modo);
-          vector<double> resp[3]; int distinta[3] = {0, 0, 0}; double extra[3] = {0, 0, 0}; int validos = 0;
+      const char* pol[] = {"A: menor tiempo por carretera", "B: menor distancia en linea recta"};
+      for (int k : {5, 10, 20}) {
+          Rng rng(semilla * 77 + k);
+          vector<double> resp[2]; int distinta = 0; double extra = 0; int validos = 0;
           for (int q = 0; q < N; q++) {
-              auto flota = crearFlota(g, M, rng, bases, 10, modo, 3000.0);
+              vector<Posicion> flota = crearFlota(M, rng, k);
               Posicion em = M(rng);
-              vector<Posicion> act, bas; for (auto& a : flota) { act.push_back(a.pos); bas.push_back(a.base); }
-              auto eA = etas(g, em, act), eB = etas(g, em, bas);
+              auto eA = etas(g, em, flota);
               auto [ela, elo] = coord(g, em);
-              int cand[3] = {-1, -1, -1}; double mejor[3] = {INF, INF, INF};
-              for (int i = 0; i < 10; i++) {
+              int cand[2] = {-1, -1}; double mejor[2] = {INF, INF};
+              for (int i = 0; i < k; i++) {
                   if (eA[i] < 0) continue;                                  // sin ruta: no puede acudir
                   if (eA[i] < mejor[0]) { mejor[0] = eA[i]; cand[0] = i; }
-                  if (eB[i] >= 0 && eB[i] < mejor[1]) { mejor[1] = eB[i]; cand[1] = i; }
-                  auto [la, lo] = coord(g, flota[i].pos);
+                  auto [la, lo] = coord(g, flota[i]);
                   double dd = haversine(la, lo, ela, elo);
-                  if (dd < mejor[2]) { mejor[2] = dd; cand[2] = i; }
+                  if (dd < mejor[1]) { mejor[1] = dd; cand[1] = i; }
               }
-              if (cand[0] < 0 || cand[1] < 0 || cand[2] < 0) continue;
+              if (cand[0] < 0) continue;
               validos++;
-              for (int p = 0; p < 3; p++) {
-                  double real = eA[cand[p]] / 60.0;                         // tiempo real: desde la posicion ACTUAL
-                  resp[p].push_back(real);
-                  if (cand[p] != cand[0]) { distinta[p]++; extra[p] += real - eA[cand[0]] / 60.0; }
-              }
+              for (int p = 0; p < 2; p++) resp[p].push_back(eA[cand[p]] / 60.0);
+              if (cand[1] != cand[0]) { distinta++; extra += (eA[cand[1]] - eA[cand[0]]) / 60.0; }
           }
-          cout << "  Ambulancias " << modos[modo] << "  (" << validos << " escenarios)\n";
+          string modo = to_string(k) + " ambulancias";
+          cout << "  " << modo << "  (" << validos << " escenarios)\n";
           cout << "    politica                                  media  mediana    p90    max   %distinta  extra(min)\n";
-          for (int p = 0; p < 3; p++) {
+          for (int p = 0; p < 2; p++) {
               Est e = estadistica(resp[p]);
-              double pct = 100.0 * distinta[p] / max(1, validos), ex = distinta[p] ? extra[p] / distinta[p] : 0;
+              double pct = p ? 100.0 * distinta / max(1, validos) : 0, ex = p && distinta ? extra / distinta : 0;
               cout << "    " << left << setw(40) << pol[p] << right << setw(7) << e.media << setw(8) << e.mediana << setw(8) << e.p90
                    << setw(7) << e.max << setw(10) << pct << setw(11) << ex << "\n";
-              csv << "\"" << modos[modo] << "\",\"" << pol[p] << "\"," << e.media << "," << e.mediana << "," << e.p90 << "," << e.max << ","
+              csv << "\"" << modo << "\",\"" << pol[p] << "\"," << e.media << "," << e.mediana << "," << e.p90 << "," << e.max << ","
                   << pct << "," << ex << "," << e.n << "\n";
           }
       } }
@@ -298,8 +266,7 @@ int main(int argc, char** argv) {
       for (int k : {1, 2, 3, 5, 8, 12, 20, 30, 50}) {
           Rng rng(semilla * 31 + k); vector<double> v;
           for (int q = 0; q < N; q++) {
-              auto flota = crearFlota(g, M, rng, bases, k, 0, 0); Posicion em = M(rng);
-              vector<Posicion> act; for (auto& a : flota) act.push_back(a.pos);
+              vector<Posicion> act = crearFlota(M, rng, k); Posicion em = M(rng);
               double mejor = INF; for (double e : etas(g, em, act)) if (e >= 0) mejor = min(mejor, e);
               if (mejor < INF) v.push_back(mejor / 60.0);
           }
@@ -320,8 +287,7 @@ int main(int argc, char** argv) {
                   if ((g.rev[a] < 0 || (int)a < g.rev[a]) && rng.uni() * 100 < pc) {
                       cortados.push_back(a); if (g.rev[a] >= 0) cortados.push_back(g.rev[a]); }
               for (int a : cortados) { g.bloqueado[a] = 1; g.recalcular(a); }
-              auto flota = crearFlota(g, M, rng, bases, 10, 0, 0); Posicion em = M(rng);
-              vector<Posicion> act; for (auto& a : flota) act.push_back(a.pos);
+              vector<Posicion> act = crearFlota(M, rng, 10); Posicion em = M(rng);
               double mejor = INF; for (double e : etas(g, em, act)) if (e >= 0) mejor = min(mejor, e);
               total++; if (mejor < INF) { atendibles++; v.push_back(mejor / 60.0); }
               for (int a : cortados) { g.bloqueado[a] = 0; g.recalcular(a); }

@@ -1,31 +1,27 @@
 {
-  "nombre": "Flota reducida (4 ambulancias, turno de noche)",
-  "descripcion": "Mismas ubicaciones que la estándar pero solo 4 ambulancias disponibles: sirve para comparar la cobertura con menos medios.",
+  "nombre": "Flota reducida (4 ambulancias)",
+  "descripcion": "Solo 4 ambulancias: sirve para comparar la cobertura con menos medios.",
   "ambulancias": [
     {
       "id": "A03",
-      "base": "B2",
       "lat": 37.975,
       "lon": -1.2,
       "vel_kmh": 60
     },
     {
       "id": "A04",
-      "base": "B3",
       "lat": 38.04,
       "lon": -1.17,
       "vel_kmh": 65
     },
     {
       "id": "A05",
-      "base": "B4",
       "lat": 38.055,
       "lon": -1.07,
       "vel_kmh": 60
     },
     {
       "id": "A07",
-      "base": "B6",
       "lat": 37.99,
       "lon": -1.14,
       "vel_kmh": 60

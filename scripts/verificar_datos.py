@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Valida las coordenadas de un escenario: zonas, bases, hospitales y ambulancias de todas las flotas.
+"""Valida las coordenadas de un escenario: zonas y ambulancias de todas las flotas.
 
 Uso:  python3 scripts/verificar_datos.py [escenario]        (por defecto murcia_demo)
 
 Detecta: latitud/longitud intercambiadas, puntos fuera de la red descargada, puntos a más de 300 m de una
-carretera, ambulancias situadas en su base, bases inexistentes e identificadores duplicados.
+carretera e identificadores de ambulancia duplicados.
 Sale con código 1 si hay ERRORES (los AVISOS no impiden usar los datos pero conviene revisarlos).
 """
 import json
@@ -13,7 +13,6 @@ import sys
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, RAIZ)
-from core.geo import haversine_m
 from core.red import Red
 from core.sistema import DATOS, listar_flotas
 
@@ -44,18 +43,10 @@ def revisar(tipo, ident, lat, lon):
 print(f"Escenario {esc}: {region['nombre']}")
 print(f"Red: {g.n:,} vértices, {g.m:,} arcos · cobertura lat {bbox[0]:.3f}…{bbox[1]:.3f}, lon {bbox[2]:.3f}…{bbox[3]:.3f}\n")
 
-ids_base = set()
-for tipo, clave in (("zona", "zonas"), ("base", "bases"), ("hospital", "hospitales")):
-    for p in region.get(clave, []):
-        ident = p.get("id", p["nombre"])
-        if tipo == "base":
-            if ident in ids_base:
-                errores.append(f"base {ident}: identificador duplicado")
-            ids_base.add(ident)
-        revisar(tipo, ident, p["lat"], p["lon"])
-    print(f"{clave:11}: {len(region.get(clave, []))}")
+for p in region.get("zonas", []):
+    revisar("zona", p["nombre"], p["lat"], p["lon"])
+print(f"zonas      : {len(region.get('zonas', []))}")
 
-bases = {b["id"]: b for b in region.get("bases", [])}
 for fid in listar_flotas(esc):
     flota = json.load(open(os.path.join(DATOS, esc, "flotas", fid + ".json"), encoding="utf-8"))
     vistos = set()
@@ -63,12 +54,7 @@ for fid in listar_flotas(esc):
         if a["id"] in vistos:
             errores.append(f"flota {fid}: ambulancia {a['id']} duplicada")
         vistos.add(a["id"])
-        if a["base"] not in bases:
-            errores.append(f"flota {fid}: {a['id']} pertenece a la base inexistente '{a['base']}'")
-        elif revisar(f"flota {fid} · ambulancia", a["id"], a["lat"], a["lon"]) is not None:
-            b = bases[a["base"]]
-            if not a.get("movimiento") and haversine_m(a["lat"], a["lon"], b["lat"], b["lon"]) < 300:   # las rondas se mueven
-                avisos.append(f"flota {fid}: {a['id']} está a menos de 300 m de su base: el proyecto exige posiciones independientes de la base")
+        revisar(f"flota {fid} · ambulancia", a["id"], a["lat"], a["lon"])
     print(f"flota {fid:10}: {len(flota['ambulancias'])} ambulancias")
 
 print()

@@ -1,7 +1,7 @@
 """Gestión de emergencias y selección de la ambulancia que llega antes.
 
 GRAFOS: para cada emergencia se ejecuta Dijkstra (grafo invertido, ver engine/engine.cpp) y se obtiene el
-tiempo mínimo de llegada de TODAS las ambulancias DESDE SU POSICIÓN ACTUAL (nunca desde su base).
+tiempo mínimo de llegada de TODAS las ambulancias DESDE SU POSICIÓN ACTUAL.
 El criterio de selección es el menor tiempo estimado, no la menor distancia.
 """
 import math
