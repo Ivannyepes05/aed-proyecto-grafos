@@ -16,6 +16,9 @@ import osmnx as ox
 
 CLASES = {"motorway": 0, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4}
 LUGAR = "Región de Murcia, España"
+# Por defecto osmnx trocea las zonas de más de 2.500 km² en muchas peticiones y el servidor hace esperar turno entre ellas
+# (la Región de Murcia salía en 16 trozos y tardaba más de 20 minutos). Con este límite se pide todo de una vez.
+ox.settings.max_query_area_size = 30_000 * 1_000_000          # m² (30.000 km²)
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 
 

@@ -42,7 +42,7 @@ Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de to
 - `region.json`: centro del mapa, municipios y límite de la región.
 - `flotas/*.json`: ambulancias y su posición (15 en la flota estándar y 6 en la reducida, repartidas por municipios).
 
-La descarga de toda la región puede tardar bastante (más de 20 minutos en nuestra prueba); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
+La descarga de toda la región tarda unos 5 minutos (depende de lo ocupado que esté el servidor); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
 
 Si quieres comprobar que los datos son correctos (de forma opcional):
 
