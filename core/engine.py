@@ -189,9 +189,17 @@ class CppEngine:
         try:
             return self._intercambiar(mensaje, n_lineas)
         except OSError:                                     # el proceso ha muerto: se reinicia y se reintenta
-            self.p.kill()
+            self._descartar()
             self._arrancar()
             return self._intercambiar(mensaje, n_lineas)
+
+    def _descartar(self):
+        self.p.kill(); self.p.wait()
+        for tuberia in (self.p.stdin, self.p.stdout):
+            try:
+                tuberia.close()
+            except OSError:                                 # quedaban datos sin enviar al proceso muerto
+                pass
 
     def _cmd(self, linea):
         return self._enviar(linea + "\n")[0]
