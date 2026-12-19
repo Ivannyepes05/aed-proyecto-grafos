@@ -133,7 +133,10 @@ if b2.button("Limpiar", width="stretch"):
 
 if punto:
     mejor = next((x for x in preview[1] if x["eta_s"] is not None), None)
-    texto.write(f"Más cercana: **{mejor['id']}** · {minutos(mejor['eta_s'])} min · {mejor['dist_m'] / 1000:.1f} km"
+    lejos = preview[0]                                  # punto sin carretera cerca: la ETA incluye ese tramo a 10 km/h
+    aviso = (f" · el punto está a {lejos.dist_via_m / 1000:.1f} km de la carretera más cercana (incluido en el tiempo)"
+             if lejos.acceso_complicado else "")
+    texto.write(f"Más cercana: **{mejor['id']}** · {minutos(mejor['eta_s'])} min · {mejor['dist_m'] / 1000:.1f} km{aviso}"
                 if mejor else "Ninguna ambulancia puede llegar a ese punto.")
 elif d.emergencias:
     ultima = d.emergencias[max(d.emergencias)]
