@@ -42,7 +42,7 @@ Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de to
 - `region.json`: centro del mapa, municipios y límite de la región.
 - `flotas/*.json`: ambulancias y su posición (15 en la flota estándar y 6 en la reducida, repartidas por municipios).
 
-La descarga depende de OpenStreetMap y puede tardar varios minutos; la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
+La descarga de toda la región puede tardar bastante (más de 20 minutos en nuestra prueba); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. El fichero descargado no se incluye en Git porque puede regenerarse.
 
 Si quieres comprobar que los datos son correctos (de forma opcional):
 
@@ -77,7 +77,7 @@ Opciones del programa:
 ```
 
 - `--escenario`: carpeta de `data/` que se usa (por defecto `murcia`; si no está descargado, avisa y usa la demo ficticia `murcia_demo`).
-- `--n`: número de escenarios aleatorios por experimento (por defecto 1000).
+- `--n`: número de escenarios aleatorios por experimento (por defecto 200, unos 3 minutos con la región entera).
 - `--semilla`: semilla del generador aleatorio. Con la misma semilla los resultados son idénticos en cualquier máquina; solo cambian los milisegundos de E1.
 - `--salida`: carpeta de resultados (por defecto `resultados`).
 - `--sin-graficas`: no genera los PNG.

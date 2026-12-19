@@ -4,7 +4,7 @@
 #       make ejecutar      ejecuta los experimentos E1-E4 (resultados/)
 #       make mapa          abre la pagina web con el mapa
 #       make test          pruebas automaticas
-# Opciones: ESCENARIO=murcia  N=1000  SEMILLA=1   (p. ej.  make ejecutar ESCENARIO=murcia N=2000)
+# Opciones: ESCENARIO=murcia  N=200  SEMILLA=1   (p. ej.  make ejecutar ESCENARIO=murcia N=2000)
 CXX := g++
 CXXFLAGS := -std=c++17 -O2 -Wall -Wextra -pedantic
 
@@ -39,7 +39,7 @@ verificar:
 	$(PY) scripts/verificar_datos.py $(or $(ESCENARIO),murcia)
 
 ejecutar: $(PROGRAMA)
-	./$(PROGRAMA) $(ESC) --n $(or $(N),1000) --semilla $(or $(SEMILLA),1)
+	./$(PROGRAMA) $(ESC) --n $(or $(N),200) --semilla $(or $(SEMILLA),1)
 
 mapa: $(PROGRAMA)
 	./$(PROGRAMA) $(ESC) --mapa

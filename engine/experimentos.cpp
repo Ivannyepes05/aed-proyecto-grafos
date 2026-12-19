@@ -137,7 +137,7 @@ static void ayuda(const char* prog) {
     cout << "Experimentos de asignacion de ambulancias (E1-E4) sobre un grafo de carreteras.\n\n"
          << "Uso: " << prog << " [opciones]      (desde la carpeta del proyecto)\n\n"
          << "  --escenario NOMBRE  carpeta de data/ a usar (por defecto 'murcia' si esta descargado, si no 'murcia_demo')\n"
-         << "  --n N               escenarios aleatorios por experimento (por defecto 1000)\n"
+         << "  --n N               escenarios aleatorios por experimento (por defecto 200)\n"
          << "  --semilla S         semilla del generador aleatorio (por defecto 1): misma semilla = mismos resultados\n"
          << "  --salida CARPETA    donde se guardan CSV y graficas (por defecto resultados)\n"
          << "  --sin-graficas      no generar las graficas PNG (no necesita matplotlib)\n"
@@ -147,7 +147,7 @@ static void ayuda(const char* prog) {
 }
 
 int main(int argc, char** argv) {
-    int N = 1000; uint64_t semilla = 1; string carpeta = "resultados", escenario; bool mapa = false, graficas = true;
+    int N = 200; uint64_t semilla = 1; string carpeta = "resultados", escenario; bool mapa = false, graficas = true;
     for (int i = 1; i < argc; i++) {
         string a = argv[i];
         auto valor = [&]() -> string {
