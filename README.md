@@ -42,7 +42,7 @@ Esto ejecuta `scripts/descargar_osm.py`, que obtiene la red de conducción de to
 - `region.json`: centro del mapa, municipios y límite de la región.
 - `flotas/*.json`: ambulancias y su posición (15 en la flota estándar y 6 en la reducida, repartidas por municipios).
 
-La descarga de toda la región tarda unos 5 minutos (depende de lo ocupado que esté el servidor); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. OpenStreetMap cambia con el tiempo: para reproducir exactamente las mismas cifras usa el `grafo.graph` del repositorio (`git checkout data/murcia` lo recupera).
+La descarga de toda la región tarda unos 5 minutos (depende de lo ocupado que esté el servidor); la API Overpass tiene límites de uso, así que si falla conviene repetirla más tarde. OpenStreetMap cambia con el tiempo: para reproducir exactamente las mismas cifras usa el `grafo.graph` incluido y no ejecutes `make descargar`, que lo sobrescribe.
 
 Si quieres comprobar que los datos son correctos (de forma opcional):
 

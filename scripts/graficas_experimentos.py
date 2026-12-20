@@ -39,6 +39,7 @@ for ax, modo in zip(ejes[0], modos):
     ax.set_xticks(list(x)); ax.set_xticklabels(etiquetas); ax.set_title(modo, fontsize=10)
     ax.grid(alpha=.3, axis="y")
 ejes[0][0].set_ylabel("tiempo real de respuesta (min)"); ejes[0][0].legend()
+ejes[0][0].set_ylim(0, 1.3 * max(float(r["p90_min"]) for r in e2))      # hueco para que la leyenda no tape barras
 fig.suptitle("E2: política de asignación (A = menor tiempo por carretera, B = menor distancia en línea recta)", fontsize=10)
 fig.tight_layout(); fig.savefig(os.path.join(RES, "e2_politicas.png"), dpi=150)
 

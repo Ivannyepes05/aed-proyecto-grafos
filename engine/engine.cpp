@@ -27,7 +27,7 @@ int main() {
     while (getline(cin, line)) {
         istringstream ss(line); string cmd; ss >> cmd;
         if (cmd == "LOAD") {
-            string f; ss >> f;
+            string f; getline(ss >> ws, f);      // la ruta puede tener espacios
             if (g.cargar(f)) cout << "OK " << g.n << " " << g.arcos.size() << "\n"; else cout << "ERR no se puede leer " << f << "\n";
         } else if (cmd == "FACTORS") {
             for (int i = 0; i < NCLASES; i++) ss >> g.factor[i];
