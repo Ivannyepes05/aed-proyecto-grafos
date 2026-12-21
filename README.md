@@ -19,6 +19,7 @@ En Windows nativo sirve MSYS2 (`g++` de `ucrt64` en el `PATH`) con `make` (`pacm
 Desde la carpeta del proyecto:
 
 ```bash
+git clone https://github.com/Ivannyepes05/aed-proyecto-grafos
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
