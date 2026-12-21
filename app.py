@@ -1,8 +1,8 @@
 """Despacho de ambulancias del 112 sobre un grafo de carreteras (Streamlit + folium).
 
 Ejecutar:  streamlit run app.py
-Interfaz mínima: se pincha un punto del mapa (se dibuja el camino más corto de la ambulancia que llega antes),
-«Registrar incidencia» la envía y «Limpiar» vuelve al estado inicial. Toda la teoría de grafos está en core/ y engine/.
+Interfaz mínima: se pincha un punto del mapa y se dibuja el camino más corto de la ambulancia que llega antes;
+«Limpiar» vuelve al estado inicial. Toda la teoría de grafos está en core/ y engine/.
 """
 import copy
 import os
@@ -13,7 +13,7 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from core.geo import dentro
-from core.models import DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO, PENDIENTE
+from core.models import DISPONIBLE, EN_CAMINO, OCUPADA, FUERA_SERVICIO
 from core.sistema import Sistema, listar_escenarios
 
 st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
@@ -127,11 +127,7 @@ if click and click != st.session_state.get("ultimo_click"):
     st.session_state.punto = None if fuera else (click["lat"], click["lng"])
     st.rerun()
 
-b1, b2, texto = barra.columns([2, 1, 7], vertical_alignment="center")
-if b1.button("Registrar incidencia", type="primary", disabled=not punto, width="stretch"):
-    d.crear_emergencia(*punto)
-    st.session_state.pop("punto", None)               # el punto ya es una incidencia: se quita la vista previa
-    st.rerun()
+b2, texto = barra.columns([1, 9], vertical_alignment="center")
 if b2.button("Limpiar", width="stretch"):
     sis.reiniciar()
     for k in ("punto", "ultimo_click", "fuera"):
@@ -148,11 +144,5 @@ elif punto:
              if lejos.acceso_complicado else "")
     texto.write(f"Más cercana: **{mejor['id']}** · {minutos(mejor['eta_s'])} min · {mejor['dist_m'] / 1000:.1f} km{aviso}"
                 if mejor else "Ninguna ambulancia puede llegar a ese punto.")
-elif d.emergencias:
-    ultima = d.emergencias[max(d.emergencias)]
-    if ultima.estado == PENDIENTE:
-        texto.write(f"Incidencia {ultima.id}: sin ambulancias disponibles (en cola).")
-    else:
-        texto.write(f"Incidencia {ultima.id}: **{ultima.ambulancia_id}** en camino · {minutos(ultima.eta_s)} min")
 else:
     texto.write("Pincha un punto del mapa: se dibuja en azul el camino más corto de la ambulancia que llega antes.")

@@ -93,7 +93,7 @@ Añade `--mapa` para abrir la página web:
 ./experimentos --mapa
 ```
 
-o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. En el mapa solo aparecen las ambulancias, todas disponibles al arrancar. Pincha un punto dentro del contorno de la región (fuera no se admite) y pulsa **Registrar incidencia**: se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
+o `make mapa`. Se abre en el navegador (`http://localhost:8501`) con el mapa a pantalla completa; Ctrl+C en la terminal para cerrarla. En el mapa solo aparecen las ambulancias, todas disponibles al arrancar. Pincha un punto dentro del contorno de la región (fuera no se admite) y se dibuja el camino más corto de la ambulancia que llega antes, con su tiempo y su distancia. **Limpiar** reinicia el escenario. Con `--mapa` no se ejecutan los experimentos. Si el puerto 8501 está ocupado, cierra la otra aplicación de Streamlit.
 
 El motor C++ de la web se compila con `make`; si no existe, la interfaz usa un motor Python equivalente, más lento.
 
