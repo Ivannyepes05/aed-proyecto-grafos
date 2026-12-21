@@ -22,7 +22,8 @@ st.set_page_config(page_title="Despacho de ambulancias 112", layout="wide")
 st.markdown("<style>[data-testid='stToolbar'], [data-testid='stDeployButton'], [data-testid='stMainMenu'], "
             "#MainMenu, footer, [data-testid='stHeader'] {display: none !important;} "
             ".block-container {padding: .4rem .8rem 0 .8rem !important; max-width: 100% !important;} "
-            "iframe[title='streamlit_folium.st_folium'] {height: calc(100vh - 92px) !important;}</style>",
+            "iframe[title='streamlit_folium.st_folium'] {height: calc(100vh - 92px) !important;} "
+            "[data-stale='true'] {opacity: 1 !important; transition: none !important;}</style>",   # el último estilo evita el fundido mientras recalcula
             unsafe_allow_html=True)
 
 # Leaflet se sirve desde static/ (ver .streamlit/config.toml): sin depender de CDNs externos, que pueden estar bloqueados.
